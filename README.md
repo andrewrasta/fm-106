@@ -1,6 +1,6 @@
 # FM-106
 
-**Authentic 6-Voice Polyphonic Roland Juno-106 Synthesizer Firmware for the M-VAVE FM-1**
+**Authentic 6-Voice Polyphonic Roland Juno-106 STYLE Synthesizer Firmware for the M-VAVE FM-1**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Firmware](https://img.shields.io/badge/Firmware-FM--106-red.svg)](firmware/)
@@ -9,7 +9,7 @@
 [![Patch Librarian](https://img.shields.io/badge/Librarian-Web%20MIDI-amber.svg)](https://patttf.github.io/fm-106/Librarian.html)
 [![Web Simulator](https://img.shields.io/badge/Simulator-WebAssembly-cyan.svg)](https://patttf.github.io/fm-106/simulator.html)
 
-FM-106 transforms the ultra-portable **M-VAVE FM-1** hardware workstation into an authentic analog emulation of the legendary 1984 **Roland Juno-106** synthesizer. Engineered with circuit-level modeling, single-precision floating point effects, an authentic 1980s Roland interface with a real-time CRT oscilloscope, 256 presets with on-device naming, a 128-step acid sequencer with piano roll, wireless Bluetooth MIDI (Host and Device), and a 45-parameter MIDI CC engine with live **MIDI Learn**.
+FM-106 transforms the ultra-portable **M-VAVE FM-1** hardware workstation into an authentic analog emulation of the legendary 1984 **Roland Juno-106** synthesizer. Engineered with circuit-level modeling, single-precision floating point effects, an authentic 1980s interface with a real-time CRT oscilloscope, 256 presets with on-device naming, a 128-step acid sequencer with piano roll, wireless Bluetooth MIDI (Host and Device), and a 45-parameter MIDI CC engine with live **MIDI Learn**.
 
 > ### 🌐 Online Web Tools (No Software Installation Required)
 > - ⚡ **[Web Firmware Installer](https://patttf.github.io/fm-106/)**: 1-click browser flashing via WebUSB / WebSerial in Chrome, Edge, or Opera.
