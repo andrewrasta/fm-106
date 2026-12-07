@@ -1,0 +1,44 @@
+copyright:
+  author: "andrii.tsyhanok (ra5ta)"
+  line: "Ported to the M-Vave SMK-37 by andrii.tsyhanok (ra5ta)."
+  spdx_keep_upstream: true
+
+delivery:
+  mode: upstream_pr # upstream_pr | fork | patches
+  branch: smk37
+  variants: [pro, elite, mke]
+
+identity:
+  keep_project_name: true
+  package_stem: "fm-106-smk37"
+  usb_product_override: ""
+  data_family: "FM106" # 1..6 ASCII chars; max 6 so SMK37DATA<TAG>\0 fits 16 B
+  data_untagged_ok: false # true only for the one legacy untagged family
+
+controls:
+  keys:
+    middle_27: fm1_compatible # F3..G5 -> FM-1 keys 0..26, factory velocity
+    outer_10: extend_range # C3..E3 and G#5..C6 -> extend note range
+  pads:
+    note_mode_order: keyboard # low row F3..F4, high row G4..G5
+    grid_mode_order: reading # pad 1..8 top row, pad 9..16 bottom row
+    velocity: true
+    leds: screen_palette # mirror active screen palette / step / pad state
+  faders:
+    banks: 4 # FADER BANK cycles A/B/C/D
+    soft_takeover: true
+    bank_a: "VCF (Cutoff, Resonance, Env Mod, LFO Mod)"
+    bank_b: "Envelope ADSR (Attack, Decay, Sustain, Release)"
+    bank_c: "DCO Mix (Sub Level, Noise Level, PWM Depth, LFO Depth)"
+    bank_d: "FX & Master (Chorus Mode, HPF Mode, Tape Mix, VCA Level)"
+  wheels:
+    calibration: self_calibrating
+    pitch_bend_semitones: 2
+    mod_wheel: "DCO LFO Depth (Vibrato)"
+  knobs:
+    k1_k4: system # Master, Select, Algorithm, Presets
+    k5_k8: screen_params # FM-1 K1..K4, relabelled K5..K8 on screen
+  extra_buttons:
+    knob_bank: panel_check_held
+    fader_bank: cycle_fader_bank
+    page_left_right: prev_next_page

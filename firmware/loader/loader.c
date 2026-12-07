@@ -1,10 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
+ * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+ * Ported to the M-Vave SMK-37 by andrii.tsyhanok (ra5ta). */
 /* Felucca update loader (device side). Runs from RAM, started by the SPL from
  * an update record, with interrupts off: USB is polled from the main loop.
- * It is a USB-MIDI device "Felucca Update" (1209:0002) that answers the
- * M-UPGRADE update protocol as "ota-FM-1_900" (hosts look for "ota-"), and
- * writes the app area only (ldr_core.c). The UBOOT soft key works here too.
  * Single compilation unit. */
 #include <stdint.h>
 #define FELUCCA_LOADER 1
@@ -12,13 +10,25 @@
 #define FELUCCA_OTA 1
 #define FELUCCA_OTA_DRYRUN 0
 #define FELUCCA_USB_PID 0x0002
+#include "fm1_cc.h"                             /* BOARD_SMK37 */
+#if BOARD_SMK37
+#define FELUCCA_ID "ota-" SMK_MODEL "_900"
+#else
 #define FELUCCA_ID "ota-FM-1_900"
+#endif
 #define RING_PUBLISH() __asm__ volatile("" ::: "memory")
 #include "fm1_time.h"
 #include "fm1_sys.h"
+#if BOARD_SMK37
+/* SMK: app area 0x4000..0x9CFFF, records in the VM 0x9D000..0xBFFFF only: never BTIF / USRTRIM
+ * 0xC0000..0xC1FFF, USR 0xF4000.., key_mac 0xFF000 (FL_APP / FL_REC, asserted in fm1_flash.h; the RAM
+ * driver also refuses every protected range on its own, FL_GUARD) */
+#define FL_RANGE_OK(off, n) FL_LDR_RANGE_OK(off, n)
+#else
 /* the loader may write the app area and erase update records; never the head, nor Felucca's store
  * [0x97000, 0xE0000) (user data, never a record: ldr_core.c) */
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, 0x4000u, 0x97000u) || FL_IN(off, n, 0xE0000u, 0xFC000u))
+#endif
 #include "fm1_flash.h"
 #include "../src/libc.c"
 #include "../src/usb.c"
@@ -72,6 +82,9 @@ static void ldr_record_clear(void)
 {
     fm1_updata_parm_clear();                        /* CRC 0: the SPL ignores it on a warm reset */
 }
+#if BOARD_SMK37
+static int ldr_flash_known(void) { return FL_JEDEC_OK(fl_jedec_ram()); }
+#endif
 static void ldr_progress(uint32_t done, uint32_t total) { (void)done; (void)total; ldr_poll(); }
 #include "ldr_core.c"
 
@@ -92,6 +105,17 @@ void ldr_main(void)
         }
         ota_service();                              /* handshake */
         if (usb.ota_req) {
+#if BOARD_SMK37
+            int rc;
+            usb.ota_req = 0;
+            rc = ldr_session();
+            if (rc == 0 || rc == LDR_EFLASH) {      /* done, or another flash chip: the old firmware again */
+                fm1_delay_ms(200);                  /* the "success" reply leaves */
+                usb_detach();
+                fm1_delay_ms(30);
+                fm1_core_reset();                   /* the SPL boots the new app */
+            }
+#else
             usb.ota_req = 0;
             if (ldr_session() == 0) {
                 fm1_delay_ms(200);                  /* the "success" reply leaves */
@@ -99,6 +123,7 @@ void ldr_main(void)
                 fm1_delay_ms(30);
                 fm1_core_reset();                   /* the SPL boots the new app */
             }
+#endif
         }
     }
 }

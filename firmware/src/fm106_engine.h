@@ -954,6 +954,10 @@ static void fm106_render_voice(fm106_engine_t *e, uint32_t vi, int32_t *sum, uin
         if (vca_idx > 255u) vca_idx = 255u;
         int32_t vca_hw = FM106_VCA_HW[vca_idx];
         int32_t vca_target = (e->vca_mode == 1) ? ((v->gate || (e->hold_pedal && v->adsr.stage != FM106_ENV_IDLE)) ? 32767 : 0) : vca_hw;
+#if BOARD_SMK37
+        uint32_t v_vel = v->vel ? v->vel : 100u;
+        vca_target = (vca_target * (int32_t)(32u + ((v_vel * 96u) >> 7))) >> 7;
+#endif
         v->vca_slew += ((vca_target - v->vca_slew) * 1064) >> 15;
         int32_t vca_gain = v->vca_slew;
 

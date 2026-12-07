@@ -1,0 +1,21 @@
+# Faders: 4 banks (A=VCF, B=ENV, C=DCO, D=FX) with pickup guard
+400 dump
+600 fader 0 100
+700 fader 1 40
+800 fader 2 80
+900 fader 3 20
+1100 dump
+# Switch to Bank B (BTN_FADER_BANK = 1)
+1300 btn 1
+1500 dump
+# Move fader 0 (ATK) and fader 3 (REL); fader 2 (SUS) untouched -> pickup guard preserves SUS
+1700 fader 0 90
+1800 fader 3 110
+2000 dump
+# Cycle back to Bank A (3 presses of BTN_FADER_BANK = 1)
+2100 btn 1
+2200 btn 1
+2300 btn 1
+2400 fader 0 50
+2600 dump
+2800 end

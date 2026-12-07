@@ -18,10 +18,20 @@
  */
 /* the panel by name: buttons (fm1_in.buttons, fm1_input_edges, fm1_led_key: bit / id), the encoders
  * (fm1_enc_take); the 27 note keys are fm1_in.notes bit 0 (F3) .. 26 (G5), LED id 14 + key */
+#include "fm1_cc.h"
+#if BOARD_SMK37
+enum { BTN_KNOB_BANK = 0, BTN_FADER_BANK = 1, BTN_LEFT = 2, BTN_RIGHT = 3, BTN_OCT_DOWN = 4, BTN_OCT_UP = 5,
+       BTN_ARP = 6, BTN_LFO = 7, BTN_SEL = 8, BTN_ENV = 9, BTN_GLO = 10, BTN_SAVE = 11, BTN_HOME = 12, BTN_EDIT = 13,
+       BTN_FX = 14, BTN_SEQ = 15, BTN_PLAY = 16, BTN_REC = 17 };
+enum { ENC_MASTER = 0, ENC_SELECT = 1, ENC_ALGORITHM = 2, ENC_PRESETS = 3,
+       ENC_KNOB1 = 4, ENC_KNOB2 = 5, ENC_KNOB3 = 6, ENC_KNOB4 = 7 };
+#define KEY_LED(k) (32u + (k))
+#else
 enum { BTN_OCT_DOWN = 0, BTN_OCT_UP = 1, BTN_FX = 2, BTN_SEL = 3, BTN_ENV = 4, BTN_LFO = 5, BTN_EDIT = 6,
        BTN_GLO = 7, BTN_HOME = 8, BTN_SAVE = 9, BTN_ARP = 10, BTN_SEQ = 11, BTN_PLAY = 12, BTN_REC = 13 };
 enum { ENC_SELECT = 0, ENC_ALGORITHM = 1, ENC_KNOB1 = 2, ENC_KNOB2 = 3, ENC_KNOB3 = 4, ENC_KNOB4 = 5, ENC_PRESETS = 6 };
 #define KEY_LED(k) (14u + (k))
+#endif
 
 #if defined(FM106_WEB)
 /* In web emulator: platform provided by fm106_web.c */
@@ -39,19 +49,33 @@ enum { ENC_SELECT = 0, ENC_ALGORITHM = 1, ENC_KNOB1 = 2, ENC_KNOB2 = 3, ENC_KNOB
 #if DINGHY_DUAL_CORE
 #include "fm1_multicore.h"
 #endif
+#if BOARD_SMK37
+#include "smk_input.h"
+#include "smk_wheel.h"
+#else
 #include "fm1_input.h"
+#endif
 #include "fm1_timer.h"
 #include "fm1_lcd_hw.h"
 #include "fm1_audio.h"
+#if !BOARD_SMK37
 #include "fm1_adc.h"
 #include "fm1_uart.h"
+#endif
 #include "bootguard.h"
 
 #ifndef APP_NAME
 #define APP_NAME "FM-106"
 #endif
 #ifndef FELUCCA_ID
+#if BOARD_SMK37
+#ifndef SMK_MODEL
+#define SMK_MODEL "SMK-37 Pro"
+#endif
+#define FELUCCA_ID SMK_MODEL "_907"             /* package identity: 907 = FM-106 */
+#else
 #define FELUCCA_ID "FM-1_907"                   /* package identity: 907 = FM-106 */
+#endif
 #endif
 #ifndef APP_VER
 #define APP_VER "0.0"
@@ -72,19 +96,27 @@ static volatile uint32_t fm1_ms;                /* milliseconds since power-on (
 #define FELUCCA_OTA 1
 #define FELUCCA_CDC 0
 #define FELUCCA_UAC 1
+#if BOARD_SMK37
+#define FELUCCA_UART 0                          /* PB5 is the SMK-37 LCD SPI1 CLK */
+#else
 #define FELUCCA_UART 1
+#endif
 #include "usb.c"
 #if FELUCCA_UART
 #include "midi_uart.c"
 #endif
 
 /* ---- flash: read anywhere; erase / program only the update's staging area and the settings sector */
+#if BOARD_SMK37
+#include "smk_store.h"
+#else
 #define SETTINGS_AT 0x000FC000u                 /* one 4 KiB sector of Felucca's globals area */
 #define FM106_PRESETS_FLASH_ADDR 0x00098000u
 #define FM106_PRESETS_FLASH_SIZE 0x2000u        /* 8 KiB (2 x 4 KiB sectors) */
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, FL_OTA_LO, FL_OTA_HI) || \
                              FL_IN(off, n, SETTINGS_AT, SETTINGS_AT + 0x1000u) || \
                              FL_IN(off, n, FM106_PRESETS_FLASH_ADDR, FM106_PRESETS_FLASH_ADDR + FM106_PRESETS_FLASH_SIZE))
+#endif
 #include "fm1_flash.h"
 static uint8_t flash_ok;
 static int st_read(uint32_t off, void *dst, uint32_t n)
@@ -104,7 +136,11 @@ static int st_read(uint32_t off, void *dst, uint32_t n)
 }
 
 static uint8_t recovery_active;
+#if BOARD_SMK37
+#define OTA_IDENTITY (recovery_active ? SMK_MODEL "_000" : FELUCCA_ID)
+#else
 #define OTA_IDENTITY (recovery_active ? "FM-1_000" : FELUCCA_ID)
+#endif
 #include "ota.c"
 static void recovery_poll(void);
 static uint32_t ota_now_ms(void) { return fm1_ms; }
@@ -131,7 +167,11 @@ static int ota_prog(uint32_t off, const void *p, uint32_t n)
 static int ota_fread(uint32_t off, void *p, uint32_t n) { return st_read(off, p, n); }
 static void ota_show(uint32_t step, int32_t code)
 {
+#if BOARD_SMK37
+    static const char *const STEP[] = {"", "PACKAGE", "CHECK HEAD", "LOADER", "CONFIRM", "UPDATING..."};
+#else
     static const char *const STEP[] = {"", "PACKAGE", "CHECK HEAD", "LOADER", "CONFIRM", "RESTART"};
+#endif
     if (recovery_active) return;
     lcd_fill(0, 0, 240, 240, C_BLACK);
     draw_text_box(0, 92, 240, &FONT_S, "UPDATE", C_WHITE, 1);
@@ -204,6 +244,43 @@ static int presets_flash_save(const void *p, uint32_t n)
         return rc;
     return fl_write(FM106_PRESETS_FLASH_ADDR, p, n);
 }
+
+#if BOARD_SMK37
+/* the store's owner (smk_store.h): our tag, load as ever; anything else (the stock VM settings,
+ * another port's data) is cleared once and the tag written, before the audio starts. USRFLASH is never touched */
+static uint8_t smk_store_cleared, smk_trim_ok;
+static uint32_t smk_jedec;
+static void smk_owner_check(void)
+{
+    uint8_t tag[16], want[16];
+    uint32_t i, ours = 1, took;
+    if (!flash_ok)
+        return;
+    smk_owner_tag(want);
+    if (st_read(OWNER_AT, tag, 16))
+        return;
+    for (i = 0; i < 16u; i++)
+        ours &= tag[i] == want[i];
+    if (ours)
+        return;
+    fl_erase4k(SETTINGS_AT, &took);
+    fm1_wdt_feed();
+    fl_erase4k(FM106_PRESETS_FLASH_ADDR, &took);
+    fm1_wdt_feed();
+    fl_erase4k(FM106_PRESETS_FLASH_ADDR + 0x1000u, &took);
+    fm1_wdt_feed();
+    fl_erase4k(OWNER_AT, &took);
+    fl_write(OWNER_AT, want, 16);
+    smk_store_cleared = 1;
+}
+/* the factory key / pad velocity curves (USRTRIM 0xC1000, read only; smk_input.h checks them, else its defaults) */
+static void smk_trim_read(void)
+{
+    static uint8_t rec[0x22Cu];
+    if (flash_ok && !st_read(SMK_TRIM_FLASH, rec, sizeof rec))
+        smk_trim_ok = (uint8_t)smk_trim_load(rec);
+}
+#endif
 
 static int fm106_sysex_send(const uint8_t *p, uint32_t n)
 {
@@ -374,8 +451,15 @@ static void platform_poll(void)
             draw_text_box(0, 110, 240, &FONT_S, "UPDATE MODE", C_WHITE, 1);
             usb_detach();
             fm1_delay_ms(30);
+#if BOARD_SMK37
+            bootguard.magic = BOOTGUARD_MAGIC;
+            bootguard.failed = 2u;
+            bootguard.pending = 1u;
+            fm1_core_reset();
+#else
             bootguard.pending = 0;
             fm1_stub_request(STUB_REQ_RESCUE);
+#endif
         }
     } else {
         if (upd_countdown) {
@@ -442,12 +526,21 @@ void fm1_cstart(void)
     fm1_boot.p3_rst = (uint8_t)p3;
     if (boot_mode == BOOT_RECOVERY || recovery_key())
         recovery_main();                        /* OCT- at power-on: the USB rescue */
+#if BOARD_SMK37
+    smk_jedec = FL_FAR(fl_jedec_ram)();
+    flash_ok = FL_JEDEC_OK(smk_jedec);
+#else
     flash_ok = FL_FAR(fl_jedec_ram)() == 0x856014u;
+#endif
     ota_boot_cleanup();
     lcd_init();
     lcd_fill(0, 0, 240, 240, C_BLACK);
     fm1_input_init();
     fm1_adc_init();
+#if BOARD_SMK37
+    smk_trim_read();
+    smk_owner_check();
+#endif
 #if DINGHY_DUAL_CORE
     fm1_multicore_start();                  /* bounded handshake; failure keeps serial rendering */
     /* CPU1 starts through mask-ROM before it reaches our RAM worker. Restrict

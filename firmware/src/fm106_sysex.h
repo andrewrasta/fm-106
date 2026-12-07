@@ -3,8 +3,10 @@
 #pragma once
 #include <stdint.h>
 
+#ifndef FM106_PRESETS_FLASH_ADDR
 #define FM106_PRESETS_FLASH_ADDR 0x00098000u
 #define FM106_PRESETS_FLASH_SIZE 0x2000u    /* 8 KiB (2 x 4 KiB sectors) */
+#endif
 #define FM106_PRESETS_MAGIC      0x36303142u /* "J10B" v1 user banks (preset p[44], FX 1 only) */
 #define FM106_PRESETS_MAGIC2     0x36303143u /* "J10C" v2 user banks (preset p[60], FX 1..4) */
 

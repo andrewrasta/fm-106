@@ -2,9 +2,9 @@
 
 # FM-106
 
-**6-Voice Polyphonic Roland Juno-106 Synthesizer Firmware for the M-VAVE FM-1 with Dual-Core DSP Acceleration**
+**6-Voice Polyphonic Roland Juno-106 Synthesizer Firmware for the M-VAVE FM-1 and [M-Vave SMK-37](SMK37.md) with Dual-Core DSP Acceleration**
 
-FM-106 ports the Roland Juno-106 analog emulation engine from [ultramaster_kr106](https://github.com/kayrockscreenprinting/ultramaster_kr106) to the M-VAVE FM-1, featuring dual-core DSP acceleration adapted from [Melodee](https://github.com/keremimo/melodee), authentic 1980s Roland styling, 128 factory presets, and Roland MN3009 BBD Stereo Chorus.
+FM-106 ports the Roland Juno-106 analog emulation engine from [ultramaster_kr106](https://github.com/kayrockscreenprinting/ultramaster_kr106) to the M-VAVE FM-1 and [M-Vave SMK-37](SMK37.md) (`SMK-37 Pro`, `SMK-37 Elite`, `MKE-P37`, `Starrykey 37 Play`), featuring dual-core DSP acceleration adapted from [Melodee](https://github.com/keremimo/melodee), authentic 1980s Roland styling, 128 factory presets, and Roland MN3009 BBD Stereo Chorus.
 
 ```
 firmware/src/fm106.c          <- Main synth application, panel controls, and 80s Juno-106 UI
@@ -67,12 +67,17 @@ Outputs:
 Prerequisites: Docker (running on macOS) and the JieLi toolchain / AC79 SDK:
 
 ```sh
-# Single-core build:
+# Single-core or default FM-1 build:
 ./build.sh                                  # -> build/fm106.fwsc
 
 # Dual-core build (CPU0 + CPU1 parallel audio):
 DINGHY_DUAL_CORE=1 ./build.sh              # -> build/fm106.fwsc
+
+# M-Vave SMK-37 builds (Pro, Elite, MKE-P37):
+./build.sh smk37 all                        # -> build/fm-106-smk37*.fwsc
 ```
+
+See [BUILDING.md](BUILDING.md) and [SMK37.md](SMK37.md) for full build and SMK-37 instructions.
 
 ### Install to M-VAVE FM-1
 

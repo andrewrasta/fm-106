@@ -1,0 +1,14 @@
+# Wheels: pitch wheel (0, rest=535) and mod wheel (1, rest=620, inverted)
+400 dump
+600 wheel 0 700
+900 dump
+1100 wheel 0 535
+1400 dump
+1600 wheel 0 350
+1900 dump
+2100 wheel 0 535
+2400 wheel 1 200
+2700 dump
+3000 wheel 1 620
+3300 dump
+3500 end

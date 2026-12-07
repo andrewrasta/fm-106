@@ -1,0 +1,15 @@
+# Pads: performance mode (white keys F3..G5: bottom row 8..15 = F3..F4, top row 0..7 = G4..G5) and SEQ mode (16-step grid)
+100 dump
+300 pad 8 110
+500 dump
+700 pad 8 0
+900 pad 12 95
+1100 pad 12 0
+# Switch to SEQ page (BTN_SEQ = 15)
+1300 btn 15
+1500 dump
+# Hit pad 3 to toggle step 3 on SEQ page
+1700 pad 3 100
+1800 pad 3 0
+1900 dump
+2200 end

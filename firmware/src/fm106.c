@@ -4,11 +4,17 @@
  * 1980s Roland styling, 128 factory presets, and MN3009 BBD Stereo Chorus. */
 
 #define APP_NAME "FM-106"
+#if !BOARD_SMK37
 #define FELUCCA_ID "FM-1_907"
+#endif
 
 #include "platform.c"
 #include "fm106_engine.h"
 #include "fm106_sysex.h"
+
+#if BOARD_SMK37
+static const char *smk_fader_bank_short(void);
+#endif
 
 fm106_preset_t g_user_presets[FM106_NUM_USER_PRESETS];
 uint32_t g_dirty_screen = 1;
@@ -1053,6 +1059,10 @@ static void draw_top_section(uint8_t patch_idx, const char *patch_name)
     cv_rect(6, 58, 228, 1, C_LINE_DIV);
     int32_t tit_w = text_w(&FONT_S, title);
     cv_text((240 - tit_w) / 2, 60, &FONT_S, title, C_ROLAND_AMBER);
+#if BOARD_SMK37
+    cv_text(10, 60, &FONT_S, smk_fader_bank_short(), C_STRIPE_CYAN);
+    cv_text(196, 60, &FONT_S, "K5-K8", C_TEXT_DIM);
+#endif
     cv_rect(6, 74, 228, 1, C_LINE_DIV);
 
     cv_blit(0, 0);
@@ -1533,6 +1543,15 @@ static void draw_menu_main(void)
     }
     cv_blit(0, 76);
     cv_begin(240, 68, C_BG);
+#if BOARD_SMK37
+    if (g_menu_sel == 1u) {
+        cv_text(12, 8, &FONT_S, "FM-106 Juno-106 Synth", C_STRIPE_CYAN);
+        cv_text(12, 26, &FONT_S, "SMK-37 port:", C_TEXT_DIM);
+        cv_text(12, 42, &FONT_S, "andrii.tsyhanok (ra5ta)", C_ROLAND_AMBER);
+    } else {
+        cv_text(12, 24, &FONT_S, "SMK-37: ra5ta", C_TEXT_DIM);
+    }
+#endif
     cv_blit(0, 172);
 }
 
@@ -1866,6 +1885,10 @@ static int synth_quiet(void)
 
 static fm106_settings_t set = {0, 0, 0, 1, 1, 1, 0};
 
+#if BOARD_SMK37
+#include "fm106_smk.h"
+#endif
+
 /* Initialize application and synth state */
 static void fm106_app_init(void)
 {
@@ -1890,12 +1913,16 @@ static void fm106_app_init(void)
 
     lcd_fill(0, 0, 240, 240, C_BG);
 
+#if !BOARD_SMK37
     /* Dim ambient backlight for all buttons (labels readable in the dark) */
     for (uint32_t col = 0; col < FM1_NCOL; col++)
         for (uint32_t row = 1; row < 5u; row++)
             if (FM1_KEYMAP[row][col] >= 0 && FM1_KEYMAP[row][col] < 14)
                 fm1_led_bg[col] |= (uint8_t)(1u << row);
     fm1_led_bg_ns = 10000u;  /* dim pulse: ~1/6 of a fully lit LED */
+#else
+    fm106_smk_init();
+#endif
 }
 
 /* One frame / poll iteration of the application */
@@ -1951,13 +1978,19 @@ static void fm106_app_frame(void)
         up = prev_notes & ~keys;
         prev_notes = keys;
 
+#if BOARD_SMK37
+#define KEY_VEL(k) (fm1_in.key_vel[SMK_KEY_F3 + (k)] ? fm1_in.key_vel[SMK_KEY_F3 + (k)] : 100u)
+#else
+#define KEY_VEL(k) 100
+#endif
+
         for (k = 0; k < 27u; k++) {
             if (down >> k & 1u) {
                 held[k] = (uint8_t)(base + k);
-                if (g_synth.midi_local) fm106_key_on(&g_synth, held[k], 100);
-                midi_send(0x90u | ((g_synth.midi_out_ch - 1u) & 0x0Fu), held[k], 100);
+                if (g_synth.midi_local) fm106_key_on(&g_synth, held[k], KEY_VEL(k));
+                midi_send(0x90u | ((g_synth.midi_out_ch - 1u) & 0x0Fu), held[k], KEY_VEL(k));
                 if (g_ui_mode == UI_MODE_NORMAL && g_current_page == PAGE_SEQ) {
-                    seq_note_entry(held[k], 100); /* rec arm -> live record; else acid entry */
+                    seq_note_entry(held[k], KEY_VEL(k)); /* rec arm -> live record; else acid entry */
                     dirty_screen = 1;
                 }
             }
@@ -1967,9 +2000,15 @@ static void fm106_app_frame(void)
                 seq_note_release(held[k]); /* live-rec: stamp held length as gate */
             }
         }
+#if BOARD_SMK37
+        smk_poll(base);
+#endif
 
         /* 2. Panel Buttons */
         b = fm1_input_edges(&rel);
+#if BOARD_SMK37
+        smk_buttons(b);
+#endif
 
         /* Octave shift */
         if ((b & (1u << BTN_OCT_DOWN)) && g_synth.octave_shift > -2) {
@@ -2737,6 +2776,10 @@ static void fm106_app_frame(void)
         fm1_led_key(BTN_PLAY, g_synth.seq.playing);
         fm1_led_key(BTN_SAVE, (g_ui_mode == UI_MODE_SAVE));
         fm1_led_key(BTN_REC, g_seq_rec_arm);
+#if BOARD_SMK37
+        smk_leds(base, voice_active);
+        if (smk_check()) return;
+#endif
 
         if (g_banner_msg[0] != '\0' && fm1_ms >= g_banner_until) {
             g_banner_msg[0] = '\0';

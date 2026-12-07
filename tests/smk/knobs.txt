@@ -1,0 +1,14 @@
+# Knobs and pages: ENC_KNOB1=4, ENC_PRESETS=3, BTN_RIGHT=3, BTN_LEFT=2, BTN_HOME=12, BTN_ENV=9
+200 dump
+400 enc 4 5
+500 enc 3 1
+600 dump
+700 btn 3
+800 dump
+900 btn 2
+1000 btn 2
+1100 dump
+1200 btn 12
+1300 btn 9
+1400 dump
+1600 end
