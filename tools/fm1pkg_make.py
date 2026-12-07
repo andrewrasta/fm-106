@@ -19,9 +19,18 @@ All integrity checks in the format are CRC16 (poly 0x1021, init 0).
 import argparse
 import os
 import struct
+import zlib
 from pathlib import Path
 
 APP_SLOT = 0x8DFBC
+STUB_LEN = 0xEE0
+STUB_SIG = b"CRSTUB"
+BODY_MAX = 0x8C000
+MARK_OFF = 0x91FE0 - 0x4120
+MARK_MAGIC = 0x4D425243
+MARK_FORMAT = 1
+COMP_OFF = MARK_OFF + 20
+APP_CRC_FIXED = 0x4352
 FLASH_SIZE = 0x93000
 KEY = 0x980F
 # flash header: JieLi SDK defaults (burner_size 544, VID "0.01", flash_size 0xFF000,
@@ -98,6 +107,67 @@ def sdk_file(rel):
         raise SystemExit(f"fm1pkg_make: {path}: {e.strerror}. Set AC79_SDK to a JieLi AC79 SDK checkout.")
 
 
+def has_stub(app):
+    return len(app) >= STUB_LEN and app[8:8 + len(STUB_SIG)] == STUB_SIG
+
+
+def stub_version(app):
+    return struct.unpack_from("<H", app, 8 + len(STUB_SIG))[0] if has_stub(app) else None
+
+
+def marker(body):
+    """the 20-byte commit marker of a body (app.bin from STUB_LEN, padded to words)"""
+    m = struct.pack("<IIII", MARK_MAGIC, MARK_FORMAT, len(body), zlib.crc32(body))
+    return m + struct.pack("<I", zlib.crc32(m))
+
+
+def compensate(app, off, want):
+    """4 bytes for app[off:off + 4] (zero on entry) that make crc16(app) == want."""
+    tail = bytes(len(app) - off - 4)
+    need = crc16(app) ^ want
+    rows = []
+    for k in range(32):
+        e, m = crc16((1 << k).to_bytes(4, "little") + tail), 1 << k
+        for pe, pm in rows:
+            if e ^ pe < e:
+                e, m = e ^ pe, m ^ pm
+        if e:
+            rows.append((e, m))
+            rows.sort(reverse=True)
+    v = 0
+    for pe, pm in rows:
+        if need ^ pe < need:
+            need, v = need ^ pe, v ^ pm
+    if need:
+        raise SystemExit("fm1pkg_make: no compensation bytes give the fixed CRC-16")
+    return v.to_bytes(4, "little")
+
+
+def crc16_slow(data):
+    c = 0
+    for b in data:
+        c ^= b << 8
+        for _ in range(8):
+            c = ((c << 1) ^ 0x1021) & 0xFFFF if c & 0x8000 else c << 1
+    return c
+
+
+def commit(app, marker_of=marker):
+    body = app[STUB_LEN:]
+    body += b"\xFF" * (-len(body) % 4)
+    if len(body) > BODY_MAX:
+        raise SystemExit(f"the app body is {len(body)} B, the room below the marker's sector is {BODY_MAX} B")
+    if not body:
+        raise SystemExit("the app has a stub and no body")
+    a = bytearray(app[:STUB_LEN] + body + b"\xFF" * (APP_SLOT - STUB_LEN - len(body)))
+    a[MARK_OFF:MARK_OFF + 20] = marker_of(body)
+    a[COMP_OFF:COMP_OFF + 4] = bytes(4)
+    a[COMP_OFF:COMP_OFF + 4] = compensate(bytes(a), COMP_OFF, APP_CRC_FIXED)
+    if crc16_slow(a) != APP_CRC_FIXED:
+        raise SystemExit("fm1pkg_make: the compensated app.bin CRC-16 is wrong")
+    return bytes(a)
+
+
 def flash_image(app, key):
     spl = sdk_file("uboot.boot")                         # SDK SPL, BANKCB-encoded as in the SDK
     cfg_tool = sdk_file("cfg_tool.bin")
@@ -122,7 +192,7 @@ def flash_image(app, key):
     # ---- app area (plain first, then SFC)
     if len(app) > APP_SLOT:
         raise SystemExit(f"app is {len(app)} B, the slot is {APP_SLOT} B")
-    app = app + b"\xFF" * (APP_SLOT - len(app))
+    app = commit(app) if has_stub(app) else app + b"\xFF" * (APP_SLOT - len(app))
     blk = 0x120 + APP_SLOT + len(cfg_tool)              # app_area_head block size
     area = bytearray(b"\xFF" * blk)
     area[0x120:0x120 + APP_SLOT] = app
