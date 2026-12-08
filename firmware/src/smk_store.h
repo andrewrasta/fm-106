@@ -8,8 +8,10 @@
 #include <stdint.h>
 
 #define SETTINGS_AT               0x0009D000u   /* 4 KiB sector at the start of the SMK's VM region */
-#define FM106_PRESETS_FLASH_ADDR  0x0009E000u   /* 8 KiB (two 4 KiB sectors) for 128 user patches (U11-U88, B11-B88) */
-#define FM106_PRESETS_FLASH_SIZE  0x2000u
+#define FM106_PRESETS_FLASH_ADDR  0x0009E000u   /* 16 KiB (four 4 KiB sectors) for 128 user patches (v2 FX1..4) */
+#define FM106_PRESETS_FLASH_SIZE  0x4000u
+#define FM106_SEQ_FLASH_ADDR      0x000A2000u   /* 4 KiB (1 sector: 128-step pattern + p-locks) */
+#define FM106_SEQ_FLASH_SIZE      0x1000u
 #define OWNER_AT                  0x000AF000u   /* 4 KiB sector at the top of the shared Felucca/FM-106 store */
 #ifndef SMK_DATA_FAMILY
 #define SMK_DATA_FAMILY           "FM106"
@@ -18,6 +20,7 @@
 #define FL_RANGE_OK(off, n) (FL_IN(off, n, FL_OTA_LO, FL_OTA_HI) || \
                              FL_IN(off, n, SETTINGS_AT, SETTINGS_AT + 0x1000u) || \
                              FL_IN(off, n, FM106_PRESETS_FLASH_ADDR, FM106_PRESETS_FLASH_ADDR + FM106_PRESETS_FLASH_SIZE) || \
+                             FL_IN(off, n, FM106_SEQ_FLASH_ADDR, FM106_SEQ_FLASH_ADDR + FM106_SEQ_FLASH_SIZE) || \
                              FL_IN(off, n, OWNER_AT, OWNER_AT + 0x1000u))
 
 #include "fm1_flash_map.h"

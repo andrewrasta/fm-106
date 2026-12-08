@@ -84,8 +84,12 @@ static void ldr_record_clear(void)
 }
 #if BOARD_SMK37
 static int ldr_flash_known(void) { return FL_JEDEC_OK(fl_jedec_ram()); }
-#endif
+static void ldr_screen_init(void) {}
 static void ldr_progress(uint32_t done, uint32_t total) { (void)done; (void)total; ldr_poll(); }
+#else
+#include "ldr_screen.c"
+static void ldr_progress(uint32_t done, uint32_t total) { ldr_screen_progress(done, total); ldr_poll(); }
+#endif
 #include "ldr_core.c"
 
 extern uint32_t _bss_start[], _bss_end[];
@@ -94,6 +98,7 @@ void ldr_main(void)
 {
     fm1_wdt_arm(0x0D);                              /* ~8 s, fed by ldr_poll */
     fm1_time_init();
+    ldr_screen_init();                              /* "UPDATING", "DO NOT UNPLUG", the bar (~0.4 s) */
     usb_start();
     for (;;) {
         ldr_poll();
@@ -137,3 +142,4 @@ void ldr_cstart(void)
         *p = 0;
     ldr_main();
 }
+

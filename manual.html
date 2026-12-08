@@ -1,462 +1,1180 @@
-<!doctype html>
-<!-- SPDX-License-Identifier: GPL-3.0-only
-     Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments -->
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FM-106 Firmware Manual — Sequencer, MIDI & DAW</title>
-<style>
-  :root {
-    --bg: #0b0020;
-    --bg2: #12002e;
-    --panel: rgba(22, 4, 48, .72);
-    --fg: #f3e9ff;
-    --dim: #9d86c9;
-    --pink: #ff2d95;
-    --cyan: #2de2e6;
-    --purple: #b026ff;
-    --gold: #ffd319;
-    --line: rgba(176, 38, 255, .35);
-    --grid: rgba(45, 226, 230, .08);
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; color: var(--fg);
-    background:
-      repeating-linear-gradient(0deg, transparent 0 39px, var(--grid) 39px 40px),
-      repeating-linear-gradient(90deg, transparent 0 39px, var(--grid) 39px 40px),
-      radial-gradient(120% 60% at 50% -10%, rgba(176,38,255,.28), transparent 60%),
-      radial-gradient(90% 50% at 50% 110%, rgba(255,45,149,.18), transparent 60%),
-      linear-gradient(180deg, var(--bg), var(--bg2));
-    background-attachment: fixed;
-    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  }
-  main { max-width: 900px; margin: 0 auto; padding: 48px 20px 96px; }
-  a { color: var(--cyan); text-decoration: none; border-bottom: 1px solid rgba(45,226,230,.35); }
-  a:hover { color: var(--pink); border-color: var(--pink); }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FM-106 Synthesizer — Comprehensive Operations Manual</title>
+    <style>
+        :root {
+            --bg-base: #121418;
+            --bg-surface: #1a1e24;
+            --bg-elevated: #222730;
+            --border-dim: #2e3540;
+            --border-bright: #444f60;
+            --text-main: #e6edf5;
+            --text-dim: #8e9baa;
+            --text-white: #ffffff;
+            --roland-red: #eb2d1e;
+            --juno-cyan: #00a5e1;
+            --roland-amber: #f5af14;
+            --led-on: #ff3333;
+            --plate-bg: #0d0f12;
+            --sidebar-width: 280px;
+        }
 
-  /* ---- header ---- */
-  header.hero { text-align: center; padding: 32px 0 8px; }
-  .logo {
-    font-family: var(--mono); font-weight: 800; font-size: 56px; letter-spacing: .12em;
-    margin: 0;
-    background: linear-gradient(180deg, #fff 8%, var(--cyan) 42%, var(--pink) 58%, var(--purple) 100%);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 0 18px rgba(255,45,149,.55)) drop-shadow(0 0 40px rgba(45,226,230,.35));
-  }
-  .tagline { font-family: var(--mono); letter-spacing: .35em; text-transform: uppercase;
-             color: var(--gold); font-size: 12px; margin: 4px 0 0; text-shadow: 0 0 12px rgba(255,211,25,.6); }
-  .sun { width: 160px; height: 80px; margin: 20px auto 0; border-radius: 160px 160px 0 0;
-    background: repeating-linear-gradient(180deg, var(--pink) 0 8px, transparent 8px 12px);
-    -webkit-mask: radial-gradient(80px 80px at 50% 100%, transparent 98%, #000 100%);
-            mask: radial-gradient(80px 80px at 50% 100%, transparent 98%, #000 100%);
-    box-shadow: 0 -10px 60px rgba(255,45,149,.5); }
-  .grid-floor { height: 3px; margin: 0 0 40px;
-    background: linear-gradient(90deg, transparent, var(--cyan), var(--pink), var(--purple), transparent);
-    box-shadow: 0 0 16px rgba(45,226,230,.8); }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-  nav.toc { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 24px 0 48px; }
-  nav.toc a {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
-    border: 1px solid var(--line); border-bottom: 1px solid var(--line);
-    padding: 6px 14px; border-radius: 999px; color: var(--dim); background: var(--panel);
-  }
-  nav.toc a:hover { color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 14px rgba(45,226,230,.4); }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
 
-  /* ---- sections ---- */
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-            padding: 28px 28px 20px; margin: 0 0 28px;
-            box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 12px 40px rgba(0,0,0,.45); }
-  h2 { font-family: var(--mono); font-size: 20px; letter-spacing: .18em; text-transform: uppercase;
-       margin: 0 0 18px; color: var(--pink); text-shadow: 0 0 14px rgba(255,45,149,.6); }
-  h2 .n { color: var(--cyan); margin-right: 10px; text-shadow: 0 0 12px rgba(45,226,230,.7); }
-  h3 { font-family: var(--mono); font-size: 14px; letter-spacing: .14em; text-transform: uppercase;
-       margin: 26px 0 10px; color: var(--cyan); text-shadow: 0 0 10px rgba(45,226,230,.5); }
-  p { margin: 0 0 14px; }
-  ul, ol { margin: 0 0 14px; padding-left: 22px; }
-  li { margin-bottom: 6px; }
-  li::marker { color: var(--pink); }
-  strong { color: var(--gold); }
-  .kbd { font-family: var(--mono); font-size: .85em; padding: 1px 7px; border-radius: 5px;
-         border: 1px solid var(--line); background: rgba(176,38,255,.14); color: var(--fg); white-space: nowrap; }
+        /* --- Sidebar Navigation --- */
+        #sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-dim);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex-shrink: 0;
+        }
 
-  /* ---- tables ---- */
-  .tbl-wrap { overflow-x: auto; margin: 0 0 18px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
-       text-align: left; color: var(--cyan); padding: 9px 12px;
-       background: linear-gradient(180deg, rgba(45,226,230,.14), rgba(45,226,230,.03));
-       border-bottom: 1px solid rgba(45,226,230,.45); white-space: nowrap; }
-  td { padding: 7px 12px; border-bottom: 1px solid rgba(176,38,255,.18); vertical-align: top; }
-  tr:hover td { background: rgba(255,45,149,.05); }
-  td.cc { font-family: var(--mono); color: var(--gold); white-space: nowrap;
-          text-shadow: 0 0 8px rgba(255,211,25,.35); }
-  td.val { font-family: var(--mono); font-size: 13px; color: var(--dim); }
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--juno-cyan);
+        }
 
-  .callout { border-left: 3px solid var(--pink); padding: 10px 16px; margin: 0 0 16px;
-             background: rgba(255,45,149,.07); border-radius: 0 8px 8px 0; }
-  .callout.cyan { border-color: var(--cyan); background: rgba(45,226,230,.07); }
+        .brand-badge {
+            background-color: var(--roland-red);
+            color: var(--text-white);
+            font-weight: 800;
+            font-size: 13px;
+            padding: 4px 8px;
+            border-radius: 2px;
+            letter-spacing: 0.5px;
+        }
 
-  footer { text-align: center; color: var(--dim); font-size: 13px; margin-top: 56px; }
-  footer .neon-line { height: 1px; margin-bottom: 24px;
-    background: linear-gradient(90deg, transparent, var(--pink), var(--cyan), transparent);
-    box-shadow: 0 0 12px rgba(255,45,149,.7); }
+        .brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--juno-cyan);
+            letter-spacing: 1px;
+        }
 
-  @media (max-width: 640px) {
-    .logo { font-size: 38px; }
-    section { padding: 20px 16px; }
-  }
-</style>
+        .nav-group-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--roland-amber);
+            margin: 14px 8px 6px 8px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 7px 10px;
+            border-radius: 4px;
+            transition: all 0.15s ease-in-out;
+            display: block;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-white);
+            background-color: var(--bg-elevated);
+        }
+
+        .nav-links a.active {
+            color: var(--juno-cyan);
+            background-color: var(--bg-elevated);
+            font-weight: 600;
+            border-left: 3px solid var(--juno-cyan);
+        }
+
+        /* --- Main Content --- */
+        #content {
+            flex: 1;
+            padding: 40px 60px;
+            max-width: 1100px;
+            overflow-y: auto;
+        }
+
+        /* Hero Header */
+        .hero-banner {
+            background: linear-gradient(135deg, #1c222b 0%, #15181e 100%);
+            border: 1px solid var(--border-dim);
+            border-top: 4px solid var(--juno-cyan);
+            border-radius: 6px;
+            padding: 32px 36px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .hero-banner h1 {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--text-white);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hero-banner .subtitle {
+            font-size: 16px;
+            color: var(--juno-cyan);
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .hero-banner p {
+            color: var(--text-dim);
+            font-size: 14px;
+            max-width: 820px;
+            line-height: 1.7;
+        }
+
+        .badge-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .spec-pill {
+            background-color: var(--plate-bg);
+            border: 1px solid var(--border-dim);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .spec-pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--juno-cyan);
+        }
+
+        .spec-pill .dot.red { background-color: var(--roland-red); }
+        .spec-pill .dot.amber { background-color: var(--roland-amber); }
+
+        /* Content Sections */
+        section {
+            margin-bottom: 48px;
+            scroll-margin-top: 30px;
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-white);
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background-color: var(--juno-cyan);
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--roland-amber);
+            margin: 24px 0 12px 0;
+        }
+
+        p, ul, ol {
+            font-size: 14px;
+            color: var(--text-main);
+            margin-bottom: 16px;
+        }
+
+        ul, ol {
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* Retro Roland Hardware Box */
+        .roland-panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-dim);
+            border-radius: 6px;
+            padding: 24px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .roland-panel-header {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background-color: var(--roland-red);
+            color: var(--text-white);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 2px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 18px 0 24px 0;
+            border: 1px solid var(--border-dim);
+            border-radius: 6px;
+            background-color: var(--bg-surface);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--bg-elevated);
+            color: var(--juno-cyan);
+            font-weight: 700;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border-dim);
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--border-dim);
+            color: var(--text-main);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        tr:hover td {
+            background-color: rgba(0, 165, 225, 0.05);
+        }
+
+        /* Keyboard / Button Badges */
+        kbd, .btn-badge {
+            background-color: #262c36;
+            color: var(--text-white);
+            border: 1px solid var(--border-bright);
+            box-shadow: 0 2px 0 #13171c;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .btn-badge.red {
+            border-color: #7d1c15;
+            background-color: #3b1411;
+            color: #ff857d;
+        }
+
+        .btn-badge.cyan {
+            border-color: #0d5473;
+            background-color: #0b2c3d;
+            color: #6ed5ff;
+        }
+
+        .btn-badge.amber {
+            border-color: #73510b;
+            background-color: #3d2c0b;
+            color: #ffd86e;
+        }
+
+        /* Note Alerts */
+        .callout {
+            border-left: 4px solid var(--juno-cyan);
+            background-color: rgba(0, 165, 225, 0.08);
+            padding: 14px 18px;
+            border-radius: 0 4px 4px 0;
+            margin: 18px 0;
+            font-size: 13px;
+        }
+
+        .callout.amber {
+            border-left-color: var(--roland-amber);
+            background-color: rgba(245, 175, 20, 0.08);
+        }
+
+        .callout.red {
+            border-left-color: var(--roland-red);
+            background-color: rgba(235, 45, 30, 0.08);
+        }
+
+        .callout strong {
+            color: var(--text-white);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Interactive Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+
+        .search-input {
+            background-color: var(--plate-bg);
+            border: 1px solid var(--border-bright);
+            color: var(--text-white);
+            font-size: 13px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            width: 280px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .search-input:focus {
+            border-color: var(--juno-cyan);
+        }
+
+        /* Code snippets */
+        pre {
+            background-color: var(--plate-bg);
+            border: 1px solid var(--border-dim);
+            padding: 14px;
+            border-radius: 6px;
+            font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            color: #b3c2d4;
+            overflow-x: auto;
+            margin: 14px 0 20px 0;
+        }
+
+        code {
+            font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            background-color: rgba(255, 255, 255, 0.07);
+            padding: 2px 4px;
+            border-radius: 3px;
+            color: var(--juno-cyan);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-dim);
+            color: var(--text-dim);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            #sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border-dim); }
+            #content { padding: 24px 20px; }
+        }
+
+        @media print {
+            #sidebar { display: none; }
+            #content { padding: 0; max-width: 100%; }
+            body { background: white; color: black; }
+            .hero-banner { background: none; border: 1px solid #ccc; color: black; }
+            h2 { color: black; border-bottom: 1px solid #ccc; }
+            th { background: #eee; color: black; }
+        }
+    </style>
 </head>
 <body>
-<main>
 
-<header class="hero">
-  <h1 class="logo">FM-106</h1>
-  <p class="tagline">Firmware Manual &mdash; Sequencer &middot; MIDI &middot; DAW</p>
-  <div class="sun"></div>
-  <div class="grid-floor"></div>
-  <p>Everything the FM-106 firmware adds over the stock KR-106: the step sequencer
-     with its piano-roll display, parameter locks, the TAPE effect, and the complete
-     MIDI implementation &mdash; every parameter has its own CC, full transport, and
-     DAW integration over USB.</p>
-</header>
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar">
+        <div class="brand-header">
+            <span class="brand-badge">FM-106</span>
+            <span class="brand-title">MANUAL</span>
+        </div>
 
-<nav class="toc">
-  <a href="#new">What's new</a>
-  <a href="#panel">Panel</a>
-  <a href="#seq">Sequencer</a>
-  <a href="#tape">TAPE</a>
-  <a href="#midi">MIDI</a>
-  <a href="#daw">DAW</a>
-  <a href="#recipes">Recipes</a>
-  <a href="index.html">Installer ↗</a>
-  <a href="emu/index.html">Simulator ↗</a>
-</nav>
+        <div>
+            <div class="nav-group-title">Overview</div>
+            <ul class="nav-links">
+                <li><a href="#introduction">1. Introduction</a></li>
+                <li><a href="#architecture">2. Synth Architecture</a></li>
+                <li><a href="#hardware-controls">3. Hardware Controls</a></li>
+            </ul>
 
-<section id="new">
-  <h2><span class="n">01</span>What's new at a glance</h2>
-  <div class="tbl-wrap"><table>
-    <tr><th>Area</th><th>Stock KR-106</th><th>This firmware</th></tr>
-    <tr><td>Sequencer</td><td class="val">—</td><td>Single-track step sequencer, up to 1024 steps, piano-roll display, chords, ties, slides, accents, ratchets, swing</td></tr>
-    <tr><td>Parameter locks</td><td class="val">—</td><td>Elektron-style: lock any sound parameter to any step while playing</td></tr>
-    <tr><td>Effects</td><td class="val">Chorus</td><td>Chorus (unchanged) <strong>+ TAPE</strong> (saturation / wow–flutter, after chorus)</td></tr>
-    <tr><td>MIDI</td><td class="val">Notes</td><td>Notes <strong>+ full CC control of every parameter, MIDI clock master/slave, MIDI transport, sequencer note-recording over MIDI</strong></td></tr>
-    <tr><td>Audio out</td><td class="val">Analog</td><td>Analog <strong>+ USB stereo audio straight into your DAW</strong></td></tr>
-  </table></div>
-  <p>Panel pages (10):
-    <span class="kbd">VCF</span> <span class="kbd">VCF2</span> <span class="kbd">DCO</span>
-    <span class="kbd">DCO2</span> <span class="kbd">ENVELOPE</span> <span class="kbd">LFO</span>
-    <span class="kbd">ARP</span> <span class="kbd">FX</span> <span class="kbd">TAPE</span>
-    <span class="kbd">SEQ</span></p>
-</section>
+            <div class="nav-group-title">Synthesis Engine</div>
+            <ul class="nav-links">
+                <li><a href="#edit-pages">4. Parameter Edit Pages</a></li>
+                <li><a href="#vcf-section">5. VCF & HPF Filters</a></li>
+                <li><a href="#dco-section">6. PolyBLEP DCO & PWM</a></li>
+                <li><a href="#effects-section">7. Chorus, Tape & Reverb</a></li>
+            </ul>
 
-<section id="panel">
-  <h2><span class="n">02</span>Panel reference (new controls)</h2>
+            <div class="nav-group-title">Sequencing & Presets</div>
+            <ul class="nav-links">
+                <li><a href="#step-sequencer">8. Step Sequencer</a></li>
+                <li><a href="#preset-management">9. Presets & Memory</a></li>
+            </ul>
 
-  <h3>Buttons</h3>
-  <div class="tbl-wrap"><table>
-    <tr><th>Button</th><th>Function</th></tr>
-    <tr><td><span class="kbd">OCT−</span> / <span class="kbd">OCT+</span></td><td>Keyboard octave shift (±2)</td></tr>
-    <tr><td><span class="kbd">FX</span></td><td>Jump to chorus page; press again to flip to TAPE page</td></tr>
-    <tr><td><span class="kbd">SEL</span></td><td><strong>SEQ:</strong> short = delete note at cursor · hold 0.5 s = wipe the whole pattern (incl. p-locks)</td></tr>
-    <tr><td><span class="kbd">ENV</span> / <span class="kbd">LFO</span> / <span class="kbd">ARP</span></td><td>Page jumps</td></tr>
-    <tr><td><span class="kbd">EDIT</span></td><td><strong>SEQ:</strong> tap = note menu (RATCHET/TIE/ACCENT/SLIDE) · hold 0.5 s = SEQ menu (STEPS/BPM/DIV/GATE/SWING/REC)</td></tr>
-    <tr><td><span class="kbd">GLO</span></td><td>Global menu (MIDI setup)</td></tr>
-    <tr><td><span class="kbd">HOME</span></td><td>Back / VCF page (closes SEQ menus first)</td></tr>
-    <tr><td><span class="kbd">SAVE</span></td><td>Save menu</td></tr>
-    <tr><td><span class="kbd">SEQ</span></td><td>Jump to the sequencer page</td></tr>
-    <tr><td><span class="kbd">PLAY</span></td><td>Sequencer transport: start / stop</td></tr>
-    <tr><td><span class="kbd">REC</span></td><td>Arm live recording <strong>and parameter locks</strong> (LED lit = armed)</td></tr>
-  </table></div>
+            <div class="nav-group-title">System & Connectivity</div>
+            <ul class="nav-links">
+                <li><a href="#global-menus">10. Global Setup Menus</a></li>
+                <li><a href="#midi-cc-reference">11. MIDI CC Map & Learn</a></li>
+                <li><a href="#bluetooth-guide">12. Bluetooth LE Guide</a></li>
+                <li><a href="#usb-audio-midi">13. USB Audio & Librarian</a></li>
+                <li><a href="#troubleshooting">14. Troubleshooting & FAQ</a></li>
+            </ul>
+        </div>
+    </nav>
 
-  <h3>Knobs</h3>
-  <p>Knobs 1–4 edit the four faders of the current page. On <strong>SEQ</strong> they are:</p>
-  <div class="tbl-wrap"><table>
-    <tr><th>Knob</th><th>SEQ function</th></tr>
-    <tr><td class="cc">K1</td><td>Step cursor ◀ ▶ (wraps; view follows)</td></tr>
-    <tr><td class="cc">K2</td><td>Pitch row ▲▼ (moves on the scale; view follows)</td></tr>
-    <tr><td class="cc">K3</td><td>Gate length of the selected step</td></tr>
-    <tr><td class="cc">K4</td><td>Velocity — <strong>and "fill": on an empty cell this creates a note</strong></td></tr>
-  </table></div>
-</section>
+    <!-- Main Content -->
+    <main id="content">
 
-<section id="seq">
-  <h2><span class="n">03</span>The sequencer (SEQ page)</h2>
+        <!-- Hero Banner -->
+        <header class="hero-banner">
+            <h1>FM-106 <span style="font-weight: 300; font-size: 24px; color: var(--text-dim);">Synthesizer</span></h1>
+            <div class="subtitle">Authentic 6-Voice Roland Juno-106 Firmware for the M-VAVE FM-1</div>
+            <p>
+                The FM-106 firmware transforms the ultra-portable M-VAVE FM-1 synthesizer into a fully featured, authentic emulation of the classic 1984 Roland Juno-106 analog synthesizer. Engineered with dual-core DSP acceleration, single-precision FPU optimizations, 256 presets (128 Factory + 128 User slots with on-device naming), an authentic 128-step acid sequencer, an interactive CRT oscilloscope, Bluetooth MIDI, and a comprehensive 45-parameter MIDI CC mapping engine with live MIDI Learn.
+            </p>
+            <div class="badge-bar">
+                <span class="spec-pill"><span class="dot"></span>6 Polyphonic Voices</span>
+                <span class="spec-pill"><span class="dot red"></span>IR3109 Resonant Filter</span>
+                <span class="spec-pill"><span class="dot"></span>MN3009 BBD Stereo Chorus</span>
+                <span class="spec-pill"><span class="dot amber"></span>Vintage Tape & Shimmer</span>
+                <span class="spec-pill"><span class="dot"></span>128-Step Acid Sequencer</span>
+                <span class="spec-pill"><span class="dot"></span>256 Total Presets</span>
+                <span class="spec-pill"><span class="dot"></span>Class-Compliant USB Audio</span>
+            </div>
+        </header>
 
-  <h3>3.1 The piano roll</h3>
-  <p>The SEQ page is a full piano roll: <strong>X = time</strong> (16 visible steps, 13 px each),
-     <strong>Y = pitch</strong> (14 visible rows).</p>
-  <ul>
-    <li><strong>Red column frame</strong> — the K1 step cursor.</li>
-    <li><strong>White outlined square</strong> — the K1 × K2 edit cell: <em>this</em> is where edits land.</li>
-    <li><strong>Cyan lines</strong> — the playhead (runs while playing).</li>
-    <li>Filled bars — notes; taller/connected bars = ties; the view auto-scrolls to follow the cursor and the playhead.</li>
-  </ul>
+        <!-- Section 1: Introduction -->
+        <section id="introduction">
+            <h2>1. Introduction</h2>
+            <p>
+                The <strong>FM-106</strong> is an open-source, bare-metal synthesizer firmware developed for the M-VAVE FM-1 hardware. It models the circuit-level behavior of every block in the original Roland Juno-106 synthesizer:
+            </p>
+            <ul>
+                <li><strong>Digitally Controlled Oscillators (DCO)</strong> with PolyBLEP anti-aliased Sawtooth, Pulse width modulation (manual or LFO driven), Sub-oscillator (-1 octave square), and analog white noise.</li>
+                <li><strong>Voltage Controlled Filter (VCF)</strong> modeling the renowned Roland IR3109 / BA662 4-pole 24 dB/oct resonant low-pass ladder filter with self-oscillation and non-linear saturation.</li>
+                <li><strong>High Pass Filter (HPF)</strong> with the authentic 4-position discrete resistor network: 0 (Bass Shelf Boost +9.4 dB @ 103 Hz), 1 (Flat), 2 (236 Hz), and 3 (754 Hz).</li>
+                <li><strong>14-Bit Integer ADSR Envelope Generator</strong> derived from the NEC &mu;PD7811G voice microprocessor code with piecewise linear attack and exponential decay/release curves.</li>
+                <li><strong>Dual MN3009 Bucket Brigade Device (BBD) Chorus</strong> providing the unmistakable stereo lushness of Chorus I, Chorus II, and the dual I+II vibrato mode.</li>
+                <li><strong>Studio Quality Tape Echo & Shimmer Reverb</strong> running on single-precision floating-point hardware for expansive ambient pads and cosmic leads.</li>
+            </ul>
+        </section>
 
-  <h3>3.2 Entering notes — three ways</h3>
-  <ol>
-    <li><strong>Acid-style keybed entry</strong> (stopped, REC off): press keys on the keyboard.
-        Each key drops its pitch into the cursor step and advances the cursor.</li>
-    <li><strong>Fill with K4</strong>: move the white square onto an empty cell (K1/K2), turn K4 —
-        a note appears at that exact pitch and gets its velocity (up/down from 64).
-        Turning it back down to 0 removes the note again.</li>
-    <li><strong>Live record</strong> (REC armed): play the keyboard (or a MIDI controller) —
-        every held note is written into the <strong>currently playing step</strong> (or the cursor
-        step while stopped). Play the pattern, jam over it, ideas land in the grid.
-        How long you hold each key becomes the note's <strong>gate length</strong>; holds longer
-        than one step extend into the following empty steps as <strong>ties</strong> (sustain, no
-        retrigger — the chain stops before any step that already has notes), and the
-        full current sound (all params) is stamped onto the step, so
-        playback matches what you played.</li>
-  </ol>
-  <p>Notes hold up to <strong>4 pitches per step</strong> (chords).</p>
+        <!-- Section 2: Synth Architecture -->
+        <section id="architecture">
+            <h2>2. Synthesis Architecture</h2>
+            <p>
+                The FM-106 signal chain faithfully recreates the original Juno-106 hardware voice topology, augmented with modern digital effects and dual-core parallel processing:
+            </p>
+            
+            <div class="roland-panel">
+                <div class="roland-panel-header">VOICE ARCHITECTURE (VOICES 1 TO 6)</div>
+                <pre>
+ [ DCO ] ──────┬── Saw Wave (Bandlimited PolyBLEP) ────────────────┐
+               ├── Pulse Wave (PWM via LFO or Manual Fader) ───────┼──> [ MIXER ]
+               ├── Sub-Oscillator (Square -1 Octave) ──────────────┤      (DCO Sum + Noise)
+               └── White Noise Generator ──────────────────────────┘             │
+                                                                                 ▼
+ [ VCF ] ◄──── 4-Pole 24dB/Oct IR3109 Resonant LPF (Self-Oscillating) ◄──────────┘
+    │          ▲ Mod: Envelope (+/-), LFO Mod, Keyboard Tracking (0..100%)
+    ▼
+ [ HPF ] ◄──── 4-Position High Pass Filter (0:Bass Boost, 1:Flat, 2:236Hz, 3:754Hz)
+    │
+    ▼
+ [ VCA ] ◄──── Logarithmic Voltage Controlled Amplifier (ENV Shaping or GATE Mode)
+    │
+    ├────────────────────────────────────────────────────────────────────────────┐
+    ▼                                                                            ▼
+ [ STEREO BBD CHORUS ] ────> [ VINTAGE TAPE ECHO ] ────> [ SHIMMER REVERB ] ────> [ STEREO OUT ]
+  (MN3009 Dual-Stage)         (Saturation & Flutter)      (Octave Pitch-Shifter)   (USB UAC + DAC)
+                </pre>
+            </div>
+            <p>
+                <strong>Dual-Core Parallel Rendering:</strong> The FM-106 runs at 44.1 kHz 16-bit stereo. On dual-core builds (or single-core with sub-sampled control rates), voice computation is cleanly distributed between CPU0 and CPU1 during each audio DMA interrupt frame (128 samples / 2.9 ms).
+            </p>
+        </section>
 
-  <h3>3.3 Editing steps</h3>
-  <ul>
-    <li><strong>K3</strong> — gate length of the selected note (per-step override).</li>
-    <li><strong>K4</strong> — velocity of the selected note (velocity 0 = note removed).</li>
-    <li><strong>EDIT (tap)</strong> — note menu on the bottom of the screen:
-      <ul>
-        <li><span class="kbd">RATCHET</span> — repeat the note 2–8× inside its step</li>
-        <li><span class="kbd">TIE</span> — glue the step to the next (no retrigger)</li>
-        <li><span class="kbd">ACCENT</span> — accent flag (velocity 127)</li>
-        <li><span class="kbd">SLIDE</span> — portamento into the following step (acid glide)</li>
-      </ul></li>
-    <li><strong>SEL (tap)</strong> — delete the note at the cursor cell (or the whole step if empty).</li>
-    <li><strong>SEQ menu (EDIT hold)</strong> — pattern settings:
-      <ul>
-        <li><span class="kbd">STEPS</span> — pattern length</li>
-        <li><span class="kbd">BPM</span> — tempo (40–240)</li>
-        <li><span class="kbd">DIV</span> — step rate: 1/4 · 1/8 · 1/16 · 1/32 · 1/4T · 1/8T · 1/2 · 1/1 · 2/1 · 4/1</li>
-        <li><span class="kbd">GATE</span> — default gate length</li>
-        <li><span class="kbd">SWING</span> — 0–100 (even steps longer, odd shorter)</li>
-        <li><span class="kbd">REC</span> — record arm (same as REC button)</li>
-      </ul></li>
-    <li><strong>SEL (hold 0.5 s)</strong> — wipe everything: steps, flags <strong>and p-locks</strong>.</li>
-  </ul>
+        <!-- Section 3: Hardware Controls -->
+        <section id="hardware-controls">
+            <h2>3. Hardware Controls Reference</h2>
+            <p>
+                The M-VAVE FM-1 panel features 14 tactile push buttons, 2 rotary push-encoders, 4 endless parameter knobs, a master volume potentiometer, and 27 velocity-sensitive keys with red backlighting:
+            </p>
 
-  <h3>3.4 Parameter locks (REC)</h3>
-  <p>Arm <strong>REC</strong> while the pattern plays and turn any knob on any page — the value is
-     <strong>locked into the currently playing step</strong>. On each lap every step replays its
-     own locked values before the note fires. This covers <strong>all sound parameters</strong>:
-     cutoff, resonance, envelope, LFO, DCO flags, chorus, tape, everything.</p>
-  <ul>
-    <li>One lock per parameter per step (re-turning overwrites).</li>
-    <li>Up to 256 locks per pattern; oldest slots rotate out when full.</li>
-    <li>Arming mid-play is clean: only what you touch <em>after</em> arming is locked.</li>
-    <li><span class="kbd">SEL</span> hold wipes locks with the pattern.</li>
-  </ul>
-</section>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Control</th>
+                            <th>ID</th>
+                            <th>Normal Mode Function</th>
+                            <th>Menu / Alternate Function</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="btn-badge">SELECT (Turn)</span></td>
+                            <td><code>ENC_SELECT</code></td>
+                            <td>Cycle parameter edit pages (VCF &rarr; DCO &rarr; ENV &rarr; ...)</td>
+                            <td>Navigate menu lists (MIDI, CC Map, Bluetooth, Presets)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge">SELECT (Press)</span></td>
+                            <td><code>BTN_SEL</code></td>
+                            <td>Clean no-op (safe while turning) / SEQ: Clear step</td>
+                            <td><strong>MIDI:</strong> Toggle/cycle setting; <strong>CC Map:</strong> Activate MIDI Learn; <strong>Save:</strong> Delete slot</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge">ALGORITHM (Turn)</span></td>
+                            <td><code>ENC_ALGORITHM</code></td>
+                            <td>Cycle preset banks (Fact A &rarr; Fact B &rarr; User A &rarr; User B)</td>
+                            <td><strong>MIDI:</strong> Adjust channel/sync; <strong>CC Map:</strong> Dial CC; <strong>Save:</strong> Move cursor</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge">PRESETS (Turn)</span></td>
+                            <td><code>ENC_PRESETS</code></td>
+                            <td>Browse 64 patches within the active bank (11..88)</td>
+                            <td><strong>Save Menu:</strong> Pick character A-Z / 0-9 / Symbols</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge">KNOB 1 .. 4</span></td>
+                            <td><code>ENC_KNOB1..4</code></td>
+                            <td>Adjust the 4 faders displayed on the active edit page</td>
+                            <td><strong>Sequencer:</strong> Adjust Step, Note Pitch, Gate Length, Velocity</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge red">EDIT</span></td>
+                            <td><code>BTN_EDIT</code></td>
+                            <td>Cycle to next parameter edit page</td>
+                            <td><strong>CC Map:</strong> Reset to Default CC; <strong>SEQ:</strong> Short=Note Menu, Hold=Seq Menu</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge cyan">HOME</span></td>
+                            <td><code>BTN_HOME</code></td>
+                            <td>Quick return to primary <strong>VCF</strong> edit page</td>
+                            <td>Exit any menu / cancel current dialog back to synth</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge amber">GLO / OPT</span></td>
+                            <td><code>BTN_GLO</code></td>
+                            <td>Open <strong>Global Options Menu</strong> (MIDI, BLE, About)</td>
+                            <td>Exit Global Menu back to normal performance mode</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge red">SAVE</span></td>
+                            <td><code>BTN_SAVE</code></td>
+                            <td>Open <strong>Preset Save & Naming Menu</strong></td>
+                            <td>Commit patch and name to non-volatile flash storage</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge cyan">FX</span></td>
+                            <td><code>BTN_FX</code></td>
+                            <td>Jump to FX page (Chorus &rarr; Tape &rarr; Reverb)</td>
+                            <td>Cycles through all 3 onboard effects processors</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge amber">ENV</span></td>
+                            <td><code>BTN_ENV</code></td>
+                            <td>Direct shortcut to <strong>Envelope (ADSR)</strong> page</td>
+                            <td><strong>SEQ Roll:</strong> Quick toggle Slide flag on current step</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge">LFO</span></td>
+                            <td><code>BTN_LFO</code></td>
+                            <td>Direct shortcut to <strong>LFO / Arp</strong> edit page</td>
+                            <td><strong>SEQ Roll:</strong> Quick toggle Accent flag on current step</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge">OCT - / OCT +</span></td>
+                            <td><code>BTN_OCT_...</code></td>
+                            <td>Shift keyboard octave (-2 to +2 octaves)</td>
+                            <td><strong>Global Menu:</strong> <code>OCT+</code> enters selected submenu</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge red">REC</span></td>
+                            <td><code>BTN_REC</code></td>
+                            <td>Arm step sequencer for real-time live recording</td>
+                            <td>Flashing LED indicates armed state with 4-beat count-in</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge amber">PLAY / STOP</span></td>
+                            <td><code>BTN_PLAY</code></td>
+                            <td>Start / stop the 128-step sequencer playback</td>
+                            <td>Illuminates solid green/amber while sequencer is running</td>
+                        </tr>
+                        <tr>
+                            <td><span class="btn-badge cyan">ARP</span></td>
+                            <td><code>BTN_ARP</code></td>
+                            <td>Direct shortcut to <strong>Arpeggiator</strong> page</td>
+                            <td>Enables or disables arpeggiator playback</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-<section id="tape">
-  <h2><span class="n">04</span>TAPE effect</h2>
-  <p><span class="kbd">FX</span> button twice → <strong>TAPE</strong> page (after the chorus in the signal path).</p>
-  <div class="tbl-wrap"><table>
-    <tr><th>Knob</th><th>Parameter</th></tr>
-    <tr><td class="cc">K1</td><td>Type on/off</td></tr>
-    <tr><td class="cc">K2</td><td>Mix</td></tr>
-    <tr><td class="cc">K3</td><td>Rate (wow/flutter)</td></tr>
-    <tr><td class="cc">K4</td><td>Character (saturation)</td></tr>
-  </table></div>
-</section>
+        <!-- Section 4: Parameter Edit Pages -->
+        <section id="edit-pages">
+            <h2>4. Parameter Edit Pages</h2>
+            <p>
+                Parameters are organized across 10 clean, focused 4-slider edit pages displayed on the 240x240 LCD. Turn the <span class="btn-badge">SELECT</span> encoder or tap <span class="btn-badge red">EDIT</span> to browse pages. The 4 knobs directly control the corresponding vertical faders or discrete multi-position switches:
+            </p>
 
-<section id="midi">
-  <h2><span class="n">05</span>MIDI reference</h2>
-  <p>Connection: <strong>USB</strong> (composite: MIDI + stereo audio) or <strong>DIN MIDI IN</strong>.
-     Receive channel and transmit channel are set independently in the global MIDI
-     menu: <strong>MIDI IN</strong> = <code>All</code> (omni, default) or 1–16; <strong>MIDI OUT</strong> = 1–16 (default 1).
-     Same menu also has <strong>SYNC</strong> (off / master / slave), <strong>LOCAL</strong> (panel keys play
-     the engine — turn off to use the keybed purely as a MIDI controller), and
-     <strong>PC IN</strong> (accept program-change, default on).</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Page Name</th>
+                            <th>Slider 1 (Knob 1)</th>
+                            <th>Slider 2 (Knob 2)</th>
+                            <th>Slider 3 (Knob 3)</th>
+                            <th>Slider 4 (Knob 4)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>PAGE 1: VCF</strong></td>
+                            <td><code>FREQ</code>: Cutoff Freq (0..127)</td>
+                            <td><code>RES</code>: Resonance (0..127)</td>
+                            <td><code>ENV</code>: Envelope Mod (0..127)</td>
+                            <td><code>LFO</code>: LFO Mod Depth (0..127)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 2: VCF 2</strong></td>
+                            <td><code>KBD</code>: Key Follow (0..127)</td>
+                            <td><code>INV</code>: Polarity (NORM / INV)</td>
+                            <td><code>B.DCO</code>: Bend &rarr; DCO (0..127)</td>
+                            <td><code>B.VCF</code>: Bend &rarr; VCF (0..127)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 3: DCO</strong></td>
+                            <td><code>RNG</code>: Octave (16', 8', 4')</td>
+                            <td><code>PULSE</code>: Pulse Wave (OFF / ON)</td>
+                            <td><code>SAW</code>: Sawtooth (OFF / ON)</td>
+                            <td><code>SUBSW</code>: Sub-Osc (OFF / ON)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 4: DCO 2</strong></td>
+                            <td><code>SUB</code>: Sub Level (0..127)</td>
+                            <td><code>NOISE</code>: White Noise (0..127)</td>
+                            <td><code>PWM</code>: PWM Depth (0..127)</td>
+                            <td><code>DCOLFO</code>: DCO LFO Pitch (0..127)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 5: ENVELOPE</strong></td>
+                            <td><code>ATK</code>: Attack Time (0..127)</td>
+                            <td><code>DEC</code>: Decay Time (0..127)</td>
+                            <td><code>SUS</code>: Sustain Level (0..127)</td>
+                            <td><code>REL</code>: Release Time (0..127)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 6: LFO</strong></td>
+                            <td><code>RATE</code>: LFO Speed (0..127)</td>
+                            <td><code>DELAY</code>: LFO Onset Delay (0..127)</td>
+                            <td><code>PWM MD</code>: Source (LFO / MAN)</td>
+                            <td><code>ASSIGN</code>: Voice Mode (MONO / POLY I / POLY II)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 7: ARP</strong></td>
+                            <td><code>ARP</code>: Arpeggiator (OFF / ON)</td>
+                            <td><code>MODE</code>: Order (UP, U&D, DN)</td>
+                            <td><code>ARAT</code>: Speed (0..127)</td>
+                            <td><code>ARNG</code>: Octaves (1OC, 2OC, 3OC)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 8: FX</strong></td>
+                            <td><code>CHO</code>: Chorus (OFF, I, II, I+II)</td>
+                            <td><code>HPF</code>: High Pass (BST, FLT, 236, 754)</td>
+                            <td><code>VCA</code>: Mode (ENV / GATE)</td>
+                            <td><code>LEVEL</code>: VCA Output (0..127)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 9: TAPE</strong></td>
+                            <td><code>TYPE</code>: Model (OFF, WARM, VINT, LOFI)</td>
+                            <td><code>MIX</code>: Wet/Dry Amount (0..127)</td>
+                            <td><code>RATE</code>: Delay/Flutter (0..127)</td>
+                            <td><code>CHAR</code>: Drive & Tone (0..127)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PAGE 10: REVERB</strong></td>
+                            <td><code>REV</code>: Shimmer (OFF / ON)</td>
+                            <td><code>MIX</code>: Wet/Dry Mix (0..127)</td>
+                            <td><code>DECAY</code>: Tail Length (0..127)</td>
+                            <td><code>SHIM</code>: Octave Pitch (0..127)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-  <h3>5.1 Notes</h3>
-  <ul>
-    <li>Note-on/off in → voices (and the arp when enabled).</li>
-    <li>Note-on while <strong>REC is armed</strong> → recorded into the playing (or cursor) step,
-        exactly like the panel keybed.</li>
-    <li>Panel keybed and sequencer notes are sent out as note-on/off.</li>
-  </ul>
+        <!-- Section 5: VCF & HPF -->
+        <section id="vcf-section">
+            <h2>5. VCF & HPF Filter Architecture</h2>
+            <p>
+                The low-pass filter is the sonic centerpiece of the Juno-106 sound. The FM-106 implements a digital recreation of the custom Roland <strong>IR3109</strong> integrated circuit containing four Operational Transconductance Amplifier (OTA) stages:
+            </p>
+            <ul>
+                <li><strong>Self-Oscillation:</strong> When <code>RES</code> is elevated beyond ~105, the filter breaks into a pure, singing sinusoidal self-oscillation. With keyboard tracking (<code>KBD</code>) dialed to ~106, the self-oscillating filter tracks the musical keyboard in 1V/octave pitch, functioning as an additional sine wave oscillator!</li>
+                <li><strong>OTA Saturation:</strong> High resonance and multi-voice chords smoothly soft-clip through the non-linear hyperbolic tangent ($\tanh$) transfer curves of the differential input pairs, preventing harsh digital clipping and preserving analog warmth.</li>
+                <li><strong>Sub-Sampled Control Voltage Engine:</strong> Cutoff frequency calculation is sub-sampled at 11.025 kHz (every 4 audio samples) with linear interpolation, delivering analog-smooth modulation while conserving CPU overhead.</li>
+            </ul>
 
-  <h3>5.2 Complete CC map (input)</h3>
-  <p>Every parameter has its own CC. Incoming CCs also record p-locks when REC is armed + playing.</p>
+            <h3>The Authentic 4-Position HPF</h3>
+            <p>
+                Unlike standard digital high-pass filters, the Juno-106 HPF switch utilizes a specialized passive RC network. Position 0 famously engages a bass-boost resonance:
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>On-Screen Label</th>
+                            <th>Circuit Behavior & Sonic Character</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>0</td>
+                            <td><code>BST</code> (Bass Boost)</td>
+                            <td>Engages a low-frequency resonant shelf providing <strong>+9.4 dB gain at 103 Hz</strong>. Ideal for thunderous Juno basslines and thick synthwave leads.</td>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td><code>FLT</code> (Flat)</td>
+                            <td>Bypasses the high-pass circuit for completely flat, uncolored frequency response down to 10 Hz.</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td><code>236</code> (236 Hz)</td>
+                            <td>1-pole 6 dB/oct high-pass filter with cutoff at 236 Hz. Gently rolls off sub-bass rumble to let brass and pads sit cleanly in a busy mix.</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td><code>754</code> (754 Hz)</td>
+                            <td>High-pass cutoff at 754 Hz. Thin, reedy, cutting textures reminiscent of harpsichords, clavs, and vintage telephone effects.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-  <p><strong>Sound</strong></p>
-  <div class="tbl-wrap"><table>
-    <tr><th>CC</th><th>Parameter</th><th>Value</th></tr>
-    <tr><td class="cc">1</td><td>DCO LFO depth (mod wheel)</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">7 / 11</td><td>VCA level</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">9</td><td>DCO sub level (&gt;0 = sub on)</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">12</td><td>HPF mode</td><td class="val">0–31 off · 32–63 · 64–95 · 96–127</td></tr>
-    <tr><td class="cc">13</td><td>Noise level</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">64</td><td>Sustain pedal</td><td class="val">&lt;64 up, ≥64 hold</td></tr>
-    <tr><td class="cc">70</td><td>Env sustain</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">71</td><td>VCF resonance</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">72</td><td>Env release</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">73</td><td>Env attack</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">74</td><td>VCF cutoff</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">75</td><td>Env decay</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">76</td><td>VCF env modulation</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">77</td><td>VCF LFO modulation</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">78</td><td>VCF key tracking</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">79</td><td>DCO PWM depth</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">80</td><td>LFO rate</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">81</td><td>LFO delay</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">82</td><td>Arp rate</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">83</td><td>FX (tape) type</td><td class="val">&lt;64 off, ≥64 on</td></tr>
-    <tr><td class="cc">84</td><td>FX mix</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">85</td><td>FX rate</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">86</td><td>FX character</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">87</td><td>Bender → DCO depth</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">88</td><td>Bender → VCF depth</td><td class="val">0–127</td></tr>
-    <tr><td class="cc">89</td><td>Arp mode</td><td class="val">0–2 (wraps)</td></tr>
-    <tr><td class="cc">90</td><td>Arp range</td><td class="val">1–3 octaves</td></tr>
-    <tr><td class="cc">91</td><td>DCO pulse wave</td><td class="val">&lt;64 off, ≥64 on</td></tr>
-    <tr><td class="cc">92</td><td>DCO saw wave</td><td class="val">&lt;64 off, ≥64 on</td></tr>
-    <tr><td class="cc">93</td><td>Chorus mode</td><td class="val">&lt;32 off · &lt;64 I · &lt;96 II · else I+II</td></tr>
-    <tr><td class="cc">94</td><td>DCO sub</td><td class="val">&lt;64 off, ≥64 on</td></tr>
-    <tr><td class="cc">95</td><td>DCO range</td><td class="val">0 / 42 / 84</td></tr>
-    <tr><td class="cc">96</td><td>DCO PWM mode</td><td class="val">&lt;64 off, ≥64 on</td></tr>
-    <tr><td class="cc">97</td><td>VCF env polarity</td><td class="val">&lt;64 unipolar, ≥64 bipolar</td></tr>
-    <tr><td class="cc">98</td><td>VCA mode</td><td class="val">&lt;64 env, ≥64 gate</td></tr>
-  </table></div>
+        <!-- Section 6: DCO & PWM -->
+        <section id="dco-section">
+            <h2>6. PolyBLEP DCO & Pulse Width Modulation</h2>
+            <p>
+                Original Juno-106 DCOs utilized an 8253 programmable interval timer to generate reset pulses for analog ramp integrators, ensuring rock-solid tuning with zero phase drift across all 6 voices.
+            </p>
+            <p>
+                The FM-106 uses <strong>PolyBLEP (Polynomial Band-Limited Step)</strong> anti-aliasing algorithms to eliminate Nyquist aliasing while retaining razor-sharp analog edges up to the highest MIDI notes:
+            </p>
+            <ul>
+                <li><strong>Sawtooth Wave:</strong> Rich, full-frequency harmonic spectrum with authentic PolyBLEP edge correction.</li>
+                <li><strong>Pulse / PWM:</strong> Continuously variable duty cycle from 50% square down to razor-thin 1% needle pulses. In <code>PWM MD = LFO</code>, the pulse width breathes with the low frequency oscillator. In <code>PWM MD = MAN</code>, Knob 3 directly positions the pulse width.</li>
+                <li><strong>Sub-Oscillator:</strong> Flip-flop divider producing a perfect square wave exactly one octave below the fundamental pitch. Controlled with the <code>SUB</code> fader for immense low-end weight.</li>
+                <li><strong>White Noise:</strong> Digital pseudo-random linear-feedback shift register (LFSR) emulation delivering analog-style noise for percussive clicks, breath, surf, and wind FX.</li>
+            </ul>
 
-  <p><strong>Sequencer</strong></p>
-  <div class="tbl-wrap"><table>
-    <tr><th>CC</th><th>Parameter</th><th>Value</th></tr>
-    <tr><td class="cc">99</td><td>Step accent (edit step)</td><td class="val">&lt;64 off, ≥64 on</td></tr>
-    <tr><td class="cc">100</td><td>Step slide (edit step)</td><td class="val">&lt;64 off, ≥64 on</td></tr>
-    <tr><td class="cc">101</td><td>Step ratchet (edit step)</td><td class="val">0/1 off, 2–8 hits</td></tr>
-    <tr><td class="cc">102</td><td>Tempo</td><td class="val">v×2+40 → 40–240 BPM</td></tr>
-    <tr><td class="cc">103</td><td>Step division</td><td class="val">0–9 (same order as the DIV menu; &gt;9 → 1/16)</td></tr>
-    <tr><td class="cc">104</td><td>Pattern length</td><td class="val">v+1 steps (1–128)</td></tr>
-    <tr><td class="cc">105</td><td>Gate length</td><td class="val">1–127</td></tr>
-    <tr><td class="cc">106</td><td>Swing</td><td class="val">0–100</td></tr>
-    <tr><td class="cc">107</td><td><strong>Transport</strong></td><td class="val">0 stop · 1 start · 2 continue · ≥3 toggle</td></tr>
-    <tr><td class="cc">108</td><td>Record arm (notes + p-locks)</td><td class="val">&lt;64 off, ≥64 on</td></tr>
-    <tr><td class="cc">109</td><td>Clear all p-locks</td><td class="val">≥64 clears</td></tr>
-    <tr><td class="cc">110</td><td>Edit cursor — step</td><td class="val">0–127 (wraps to pattern length)</td></tr>
-    <tr><td class="cc">111</td><td>Edit cursor — pitch row</td><td class="val">1–127</td></tr>
-    <tr><td class="cc">112</td><td>Clear the step at the cursor</td><td class="val">≥64 clears</td></tr>
-    <tr><td class="cc">113</td><td>Sync mode</td><td class="val">0 off · 1 master · 2 slave</td></tr>
-  </table></div>
-  <div class="callout cyan"><p style="margin:0">The "edit step" for CC 99–101/112 is the <strong>playing</strong> step while REC is armed
-     and running, otherwise the cursor step (CC 110). Note entry over MIDI: set the
-     cursor with CC 110, arm CC 108, then send note-ons — they land step by step.</p></div>
+            <h3>Voice Allocation & Assign Modes (MONO / POLY I / POLY II)</h3>
+            <p>
+                Controlled via <code>PAGE 6: LFO</code> (Knob 4 <code>ASSIGN</code>), Librarian software, or MIDI CC 68, the FM-106 faithfully reproduces the voice assignment architectures of Roland's microprocessor ROM:
+            </p>
+            <ul>
+                <li><strong>MONO (Unison):</strong> Stacks all 6 voices onto a single monophonic pitch with subtle analog detuning (&plusmn;12 cents spread) and a 16-note legato note-priority stack. Ideal for thunderous basslines and screaming leads.</li>
+                <li><strong>POLY I (Standard Cyclic Allocator):</strong> Classic Roland round-robin voice assignment with restart candidacy. Voices cycle cleanly across all 6 slots, preserving long envelope release tails without voice stealing until all 6 voices are actively held.</li>
+                <li><strong>POLY II (Linear Voice 0 Priority):</strong> Priority allocator with voice 0 preference for smooth monophonic lines, legato playing, and portamento tracking while still allowing full 6-note chords.</li>
+            </ul>
+        </section>
 
-  <p><strong>Patch / system</strong></p>
-  <div class="tbl-wrap"><table>
-    <tr><th>CC</th><th>Function</th></tr>
-    <tr><td class="cc">0 / 32</td><td>Bank select (0–3 → 4 × 64 patches); loads first patch of the bank</td></tr>
-    <tr><td class="cc">119</td><td>Telemetry inquiry: replies with CC 114–127 (CPU load, USB audio stats)</td></tr>
-  </table></div>
-  <p><strong>Program change</strong> — <span class="kbd">0-63</span> loads that slot in the current bank.</p>
+        <!-- Section 7: Effects -->
+        <section id="effects-section">
+            <h2>7. Dual BBD Chorus, Tape Echo & Shimmer Reverb</h2>
+            
+            <h3>Roland MN3009 Stereo BBD Chorus</h3>
+            <p>
+                The Juno-106 chorus is world-famous. The FM-106 models two independent bucket-brigade delay lines with dual complementary triangular LFOs:
+            </p>
+            <ul>
+                <li><strong>OFF:</strong> Chorus completely bypassed for direct, monophonic dry signal.</li>
+                <li><strong>Chorus I:</strong> Slow, lush modulation (~0.514 Hz, &plusmn;2.13 ms delay sweep, antiphase). Produces a wide, undulating stereo spread.</li>
+                <li><strong>Chorus II:</strong> Faster, shimmering modulation (~0.863 Hz, &plusmn;1.71 ms delay sweep, antiphase). Adds rich movement and shimmer to electric pianos, bells, and strings.</li>
+                <li><strong>Chorus I+II:</strong> Authentic dual-mode modulation (~9.75 Hz, &plusmn;0.23 ms delay sweep, <em>in-phase</em>). Delivers the iconic Leslie rotary speaker vibrato without stereo phase cancellation.</li>
+            </ul>
 
-  <h3>5.3 CC output</h3>
-  <p>The synth transmits its state so motorized controllers and DAWs stay in sync:</p>
-  <ul>
-    <li><strong>Every sound parameter</strong> is sent (CC above) whenever it changes — knob,
-        menu, or incoming CC edits all report back.</li>
-    <li><strong>CC 102–106</strong> (tempo/div/length/gate/swing) on change.</li>
-    <li><strong>CC 107</strong> on transport changes (0 stopped, 1 running).</li>
-    <li>Notes on/off from the keybed and sequencer.</li>
-    <li>Bank (CC 0) + program change when patches change from the panel.</li>
-  </ul>
+            <h3>Vintage Tape Echo</h3>
+            <p>
+                Accessible on the <strong>TAPE</strong> edit page (or by cycling <span class="btn-badge cyan">FX</span>), this processor simulates magnetic tape saturation, hysteresis, head bump resonance, and mechanical wow/flutter. Select from <code>WARM</code>, <code>VINT</code>, or <code>LOFI</code> tape formulations with real-time drive (<code>CHAR</code>) and delay time (<code>RATE</code>).
+            </p>
 
-  <h3>5.4 Clock &amp; transport</h3>
-  <p>Global menu (<span class="kbd">GLO</span> → MIDI setup) — <strong>SYNC</strong>:
-     <span class="kbd">OFF</span> <span class="kbd">MASTER</span> <span class="kbd">SLAVE</span>.</p>
-  <ul>
-    <li><strong>SLAVE</strong> — the sequencer follows incoming MIDI clock (F8) with
-        sample-accurate timing; Start (FA) starts from step 1, Continue (FB) resumes
-        in place, Stop (FC) stops. Tempo display follows the external clock.</li>
-    <li><strong>MASTER</strong> — pressing PLAY sends FA + a full F8 clock stream (24/quarter)
-        while running, FC on stop. A DAW or groovebox can slave to the FM-106.</li>
-    <li><strong>OFF</strong> — internal clock only (transport still works via CC 107).</li>
-  </ul>
-</section>
+            <h3>Cosmic Shimmer Reverb</h3>
+            <p>
+                Accessible on the <strong>REVERB</strong> edit page, the Shimmer Reverb combines a multi-tap algorithmic diffuser with dual fractional pitch-shifting delay lines inside the feedback loop. Setting <code>SHIM</code> introduces cascading +1 octave harmonics that bloom into celestial, infinite ambient soundscapes.
+            </p>
+        </section>
 
-<section id="daw">
-  <h2><span class="n">06</span>Connecting to a computer / DAW</h2>
+        <!-- Section 8: Step Sequencer -->
+        <section id="step-sequencer">
+            <h2>8. 128-Step Acid Sequencer</h2>
+            <p>
+                The FM-106 features an onboard 128-step polyphonic and acid sequencer with an interactive piano roll display and per-step parameter automation (P-Locks):
+            </p>
 
-  <h3>6.1 What the computer sees</h3>
-  <p>Plug the FM-106 in over <strong>USB</strong>. It enumerates as two devices at once:</p>
-  <ul>
-    <li><strong>MIDI port</strong> — full duplex: everything in §5 works both ways.</li>
-    <li><strong>Audio interface</strong> — the synth's stereo output at 44.1 kHz arrives as a
-        USB audio stream, no separate line-out needed.</li>
-  </ul>
-  <div class="callout"><p style="margin:0">DIN MIDI is <strong>input only</strong> — use USB for MIDI out, clock master, or recording.</p></div>
+            <div class="roland-panel">
+                <div class="roland-panel-header">SEQUENCER SHORTCUTS & NAVIGATION</div>
+                <ul>
+                    <li><span class="btn-badge amber">PLAY</span>: Start or pause the sequencer playback.</li>
+                    <li><span class="btn-badge red">REC</span>: Toggle record-arm. Pressing PLAY while armed begins a 4-beat visual metronome count-in (<code>CNT</code>), then records notes and lengths in real-time.</li>
+                    <li><span class="btn-badge">SELECT (Turn)</span>: Scroll the piano roll viewport through all 128 steps.</li>
+                    <li><span class="btn-badge">SELECT (Tap)</span>: Clear the note on the currently selected step (and automatically cleans up any associated forward ties).</li>
+                    <li><span class="btn-badge">SELECT (Hold 500ms)</span>: Clear all steps in the sequence.</li>
+                    <li><span class="btn-badge amber">SEQ (Tap)</span>: Cycle between <strong>Step Note Options</strong> &rarr; <strong>Sequencer Global Options</strong> &rarr; <strong>Piano Roll</strong>.</li>
+                    <li><span class="btn-badge red">EDIT (Tap)</span>: Step to next sound page (loops back to Page 1 VCF after Sequencer).</li>
+                    <li><span class="btn-badge amber">ENV</span>: Toggle <strong>Slide (Portamento)</strong> flag on current step.</li>
+                    <li><span class="btn-badge">LFO</span>: Toggle <strong>Accent</strong> flag on current step.</li>
+                    <li><strong>Knobs 1..4:</strong> Directly tweak <code>STEP</code>, <code>NOTE</code>, <code>GATE</code>, and <code>VEL</code> for the current step (dialing VEL to 0 removes note and associated ties).</li>
+                </ul>
+            </div>
 
-  <h3>6.2 DAW setup (recording the synth)</h3>
-  <ol>
-    <li>Set the DAW's input device to <strong>FM-106</strong> (audio).</li>
-    <li>Create a <strong>stereo audio track</strong>, input = FM-106 L/R, input monitor on.
-        You hear the synth through the DAW and can arm-record it like any interface
-        source — patterns, p-lock automation sweeps and all.</li>
-    <li>MIDI channel: set the FM-106 transmit channel in the global menu to match
-        the DAW track (default 1). Keybed plays and CC changes are recorded as MIDI
-        if you want to edit the performance later.</li>
-  </ol>
+            <h3>Step Note Options Menu (1st Press of SEQ)</h3>
+            <p>
+                From the piano roll, tap <span class="btn-badge amber">SEQ</span> to enter Step Note Options and configure advanced attributes for the highlighted step:
+            </p>
+            <ul>
+                <li><strong>RATCHET (1..8):</strong> Subdivides the step into rapid micro-triggers (burst rolls / trap ratchets).</li>
+                <li><strong>TIE (ON/OFF):</strong> Ties the step note to the subsequent step, creating legato phrases without re-triggering envelopes. Turning off a tie automatically cleans up downstream ties.</li>
+                <li><strong>ACCENT (ON/OFF):</strong> Increases velocity and filter envelope depth for aggressive Roland TB-303-style punch.</li>
+                <li><strong>SLIDE (ON/OFF):</strong> Glides pitch smoothly from the current note to the next step.</li>
+                <li><strong>PROB (0%..100%, MUTE):</strong> Sets the firing probability of the step for generative, ever-evolving rhythms.</li>
+                <li><strong>P-LOCKS:</strong> Displays the count of automated parameter locks assigned to this specific step.</li>
+            </ul>
 
-  <h3>6.3 DAW setup (controlling the synth)</h3>
-  <ol>
-    <li>Create a <strong>MIDI track</strong> routed <em>to</em> the FM-106 port, any channel
-        (the default IN setting is <code>All</code> = omni).</li>
-    <li>Draw the CCs from §5.2 — cutoff (74), resonance (71), tempo (102),
-        transport (107)… The DAW automation writes straight into the sound, and if
-        REC is armed it lands as <strong>p-locks on the playing step</strong>, live.</li>
-    <li>To sequence from the DAW instead of the panel: CC 110 moves the edit
-        cursor, CC 108 arms recording, note-ons fill the steps; CC 99–101 set
-        accent/slide/ratchet per step.</li>
-  </ol>
+            <h3>Sequencer Global Options Menu (2nd Press of SEQ)</h3>
+            <p>
+                Tap <span class="btn-badge amber">SEQ</span> again to advance to global pattern settings:
+            </p>
+            <ul>
+                <li><strong>STEPS (1..128):</strong> Set the loop pattern length.</li>
+                <li><strong>BPM (40..240):</strong> Adjust playback tempo (also syncable to external MIDI clock).</li>
+                <li><strong>DIV:</strong> Clock division (1/4, 1/8, 1/16, 1/32, triplets).</li>
+                <li><strong>GATE (8..128):</strong> Default gate length percentage.</li>
+                <li><strong>SWING (0..100%):</strong> MPC-style groove swing.</li>
+                <li><strong>REC (ON/OFF):</strong> Arm live recording overdub.</li>
+                <li><strong>DUP BARS:</strong> Automatically duplicates your active bars to double the pattern length.</li>
+                <li><strong>CLR ALL:</strong> Instantly resets all steps and parameter locks.</li>
+            </ul>
+        </section>
 
-  <h3>6.4 Sync recipes</h3>
-  <ul>
-    <li><strong>DAW as master</strong> (most common): global menu → SYNC = <strong>SLAVE</strong>. Hit play in
-        the DAW — the FM-106 sequencer locks to it (clock, start, stop, continue).
-        Set the DAW's MIDI clock output on; the tempo display follows the DAW.</li>
-    <li><strong>FM-106 as master</strong>: SYNC = <strong>MASTER</strong>. Press PLAY on the FM-106 — it
-        transmits FA/F8/FC; set the DAW to <em>sync from external MIDI clock</em> and its
-        transport follows.</li>
-    <li><strong>Standalone with a controller</strong>: no computer needed — a MIDI keyboard
-        plays and records (REC armed), a MIDI knob box edits any parameter via CC,
-        and a hardware clock can slave the sequencer the same way.</li>
-  </ul>
+        <!-- Section 9: Presets & Memory -->
+        <section id="preset-management">
+            <h2>9. Presets & Memory Management</h2>
+            <p>
+                The FM-106 includes <strong>256 preset memory locations</strong> arranged in 4 banks of 64 patches:
+            </p>
+            <ul>
+                <li><strong>Bank A: Factory A (A11 to A88)</strong> — The first 64 original Roland Juno-106 factory presets.</li>
+                <li><strong>Bank B: Factory B (B11 to B88)</strong> — The second 64 original Roland Juno-106 factory presets.</li>
+                <li><strong>Bank UA: User A (UA11 to UA88)</strong> — 64 fully editable user preset slots stored in on-board flash.</li>
+                <li><strong>Bank UB: User B (UB11 to UB88)</strong> — 64 additional user preset slots stored in on-board flash.</li>
+            </ul>
 
-  <h3>6.5 Tips</h3>
-  <ul>
-    <li>Keep SYNC = OFF when you don't want the DAW to touch the transport.</li>
-    <li>CC 119 dump (CPU/USB stats) is a health check — if audio glitches, watch
-        CPU load CC 119/120 replies.</li>
-    <li>Pattern data lives in RAM: <strong>save</strong> the patch (SAVE button) after dialing in
-        a sequence you care about — p-locks and steps store with the patch.</li>
-  </ul>
-</section>
+            <div class="callout amber">
+                <strong>Preset Code Format</strong>
+                Patches are numbered using authentic Roland 2-digit matrix notation: Bank 1..8, Patch 1..8 (e.g., <code>A11</code>, <code>A12</code> .. <code>A88</code>). Turn <span class="btn-badge">ALGORITHM</span> to switch banks; turn <span class="btn-badge">PRESETS</span> to browse patches within the bank.
+            </div>
 
-<section id="recipes">
-  <h2><span class="n">07</span>Quick recipes</h2>
-  <ul>
-    <li><strong>Acid bassline</strong>: DIV = 1/32 · type notes with the keybed · EDIT-hold →
-        SLIDE on the offbeats · REC + sweep cutoff for p-locks.</li>
-    <li><strong>Percussive roll</strong>: select a step, EDIT-tap → RATCHET 4 · ACCENT on the 1.</li>
-    <li><strong>DAW-locked live set</strong>: SYNC = SLAVE, REC armed, automate CC 74/71 from the
-        DAW — every bar gets its own filter state.</li>
-  </ul>
-</section>
+            <h3>Saving and Naming Presets (<span class="btn-badge red">SAVE</span>)</h3>
+            <ol>
+                <li>Dial in your sound using the edit pages and faders.</li>
+                <li>Press <span class="btn-badge red">SAVE</span> to open the preset destination and naming screen.</li>
+                <li>Turn <span class="btn-badge">SELECT</span> to choose a destination user slot (<code>UA11</code> to <code>UB88</code>). The screen displays existing patch names or indicates <code>&lt;BLANK SLOT&gt;</code>.</li>
+                <li>Turn <span class="btn-badge">ALGORITHM</span> to move the character cursor across the 15-character name field.</li>
+                <li>Turn <span class="btn-badge">PRESETS</span> to pick characters (letters A-Z, numbers 0-9, spaces, and punctuation).</li>
+                <li>Press <span class="btn-badge red">SAVE</span> to commit the preset to non-volatile flash memory. The banner confirms <code>SAVED TO UA..</code>.</li>
+                <li>To delete an existing user preset, press <span class="btn-badge">SELECT</span> and confirm when prompted with <code>ARE YOU SURE?</code>.</li>
+                <li>Press <span class="btn-badge cyan">HOME</span> at any time to cancel without saving.</li>
+            </ol>
+        </section>
 
-<footer>
-  <div class="neon-line"></div>
-  <p>FM-106 Polyphonic Synthesizer Firmware &mdash; 6-Voice Dual-Core DSP, GPL-3.0.<br>
-     Built upon the Felucca / SLOOP platform by Leo Kuroshita (@kurogedelic), Hügelton Instruments, and isod89.<br>
-     M-VAVE and FM-1 are trademarks of their respective owners.<br>
-     <a href="index.html">Installer</a> · <a href="Librarian.html">Web Librarian</a> ·
-     <a href="https://github.com/PatttF/fm-106" target="_blank" rel="noopener">github.com/PatttF/fm-106</a></p>
-</footer>
+        <!-- Section 10: Global Setup Menus -->
+        <section id="global-menus">
+            <h2>10. Global Setup Menus</h2>
+            <p>
+                Press <span class="btn-badge amber">GLO / OPT</span> to enter the system configuration screen:
+            </p>
 
-</main>
+            <h3>MIDI Setup Menu</h3>
+            <ul>
+                <li><strong>MIDI IN:</strong> Set receive channel to <code>ALL</code> (Omni mode) or individual channels <code>1</code> through <code>16</code>.</li>
+                <li><strong>MIDI OUT:</strong> Set transmit channel for keyboard performance and sequencer data (<code>1</code> through <code>16</code>).</li>
+                <li><strong>SYNC:</strong> Choose between <code>OFF</code> (internal clock only), <code>MASTER</code> (sends MIDI 24-PPQN clock and start/stop commands), or <code>SLAVE</code> (syncs tempo and sequencer transport to incoming MIDI clock).</li>
+                <li><strong>LOCAL:</strong> <code>ON</code> routes the 27 physical keys to the internal synth engine; <code>OFF</code> disconnects the local keys so they only send MIDI out to external DAWs without triggering local voices.</li>
+                <li><strong>PC IN:</strong> <code>ON</code> accepts MIDI Program Change commands from external controllers; <code>OFF</code> ignores external preset switches.</li>
+                <li><strong>CC CONFIG:</strong> Highlight and press <span class="btn-badge">SELECT</span> to enter the interactive <strong>MIDI CC Mapping & Learn</strong> menu.</li>
+            </ul>
+
+            <h3>CPU Load Monitor</h3>
+            <p>
+                The bottom section of the Global Menu features a high-precision real-time load monitor displaying CPU0 synthesizer core execution percentage and buffer headroom.
+            </p>
+        </section>
+
+        <!-- Section 11: MIDI CC Map & Learn -->
+        <section id="midi-cc-reference">
+            <h2>11. MIDI CC Map & Interactive MIDI Learn</h2>
+            <p>
+                The FM-106 features an interactive 45-parameter MIDI Continuous Controller (CC) engine. Every sound design, effects, and sequencer parameter can be controlled over USB MIDI and Bluetooth MIDI:
+            </p>
+
+            <div class="roland-panel">
+                <div class="roland-panel-header">HOW TO USE MIDI LEARN</div>
+                <ol>
+                    <li>Press <span class="btn-badge amber">GLO</span>, select <strong>MIDI SETUP</strong>, and navigate to <strong>CC CONFIG</strong>.</li>
+                    <li>Scroll the list using the <span class="btn-badge">SELECT</span> encoder to find the parameter you wish to map (e.g. <code>[VCF] CUTOFF</code>).</li>
+                    <li>Press <span class="btn-badge">SELECT</span>. The header flashes <strong style="color:var(--led-on)">MIDI LEARN: SEND CC</strong> and the red LED pulsates.</li>
+                    <li>Move any knob, slider, or pedal on your external MIDI keyboard or hardware controller.</li>
+                    <li>The FM-106 immediately captures the incoming CC number, updates the map, and saves the new configuration to flash!</li>
+                    <li>Press <span class="btn-badge red">EDIT</span> at any time to instantly restore the factory default CC for that parameter.</li>
+                    <li>Press <span class="btn-badge cyan">HOME</span> to exit back to the synth.</li>
+                </ol>
+            </div>
+
+            <h3>Complete 45-Parameter CC Implementation Table</h3>
+            <div class="filter-bar">
+                <input type="text" id="ccSearch" class="search-input" placeholder="Search parameters (e.g. VCF, CUTOFF, 74)..." onkeyup="filterCCTable()">
+            </div>
+
+            <div class="table-wrap">
+                <table id="ccTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Group</th>
+                            <th>Parameter Name</th>
+                            <th>Default CC</th>
+                            <th>Value Range</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>VCF</td><td>CUTOFF</td><td><strong>74</strong></td><td>0 - 127</td><td>Low-pass filter cutoff frequency</td></tr>
+                        <tr><td>2</td><td>VCF</td><td>RESONANCE</td><td><strong>71</strong></td><td>0 - 127</td><td>Filter peak resonance (self-oscillates &gt;105)</td></tr>
+                        <tr><td>3</td><td>VCF</td><td>ENV MOD</td><td><strong>76</strong></td><td>0 - 127</td><td>Envelope modulation intensity to VCF</td></tr>
+                        <tr><td>4</td><td>VCF</td><td>LFO MOD</td><td><strong>77</strong></td><td>0 - 127</td><td>LFO modulation depth to VCF</td></tr>
+                        <tr><td>5</td><td>VCF</td><td>KBD TRACK</td><td><strong>78</strong></td><td>0 - 127</td><td>Keyboard pitch follow ratio (0..100%)</td></tr>
+                        <tr><td>6</td><td>VCF</td><td>HPF MODE</td><td><strong>12</strong></td><td>0 - 3</td><td>0:Boost (+9.4dB), 1:Flat, 2:236Hz, 3:754Hz</td></tr>
+                        <tr><td>7</td><td>VCF</td><td>ENV POLAR</td><td><strong>97</strong></td><td>0 - 1</td><td>0 = Normal (+), 1 = Inverted (-)</td></tr>
+                        <tr><td>8</td><td>ENV</td><td>ATTACK</td><td><strong>73</strong></td><td>0 - 127</td><td>Attack rate (1.5 ms to 3.0 s)</td></tr>
+                        <tr><td>9</td><td>ENV</td><td>DECAY</td><td><strong>75</strong></td><td>0 - 127</td><td>Decay rate (2.0 ms to 12.0 s)</td></tr>
+                        <tr><td>10</td><td>ENV</td><td>SUSTAIN</td><td><strong>70</strong></td><td>0 - 127</td><td>Sustain level (0% to 100%)</td></tr>
+                        <tr><td>11</td><td>ENV</td><td>RELEASE</td><td><strong>72</strong></td><td>0 - 127</td><td>Release rate (2.0 ms to 12.0 s)</td></tr>
+                        <tr><td>12</td><td>VCA</td><td>LEVEL</td><td><strong>11</strong></td><td>0 - 127</td><td>VCA master output trim level</td></tr>
+                        <tr><td>13</td><td>VCA</td><td>VCA MODE</td><td><strong>98</strong></td><td>0 - 1</td><td>0 = Envelope shaping, 1 = Raw organ gate</td></tr>
+                        <tr><td>14</td><td>DCO</td><td>LFO DEPTH</td><td><strong>1</strong></td><td>0 - 127</td><td>Modulation Wheel &rarr; DCO pitch vibrato</td></tr>
+                        <tr><td>15</td><td>DCO</td><td>PWM DEPTH</td><td><strong>79</strong></td><td>0 - 127</td><td>Pulse width modulation intensity</td></tr>
+                        <tr><td>16</td><td>DCO</td><td>PWM MODE</td><td><strong>96</strong></td><td>0 - 1</td><td>0 = LFO modulated, 1 = Manual fader width</td></tr>
+                        <tr><td>17</td><td>DCO</td><td>SUB LEVEL</td><td><strong>9</strong></td><td>0 - 127</td><td>-1 Octave square sub-oscillator volume</td></tr>
+                        <tr><td>18</td><td>DCO</td><td>NOISE</td><td><strong>13</strong></td><td>0 - 127</td><td>Analog white noise generator level</td></tr>
+                        <tr><td>19</td><td>DCO</td><td>RANGE</td><td><strong>95</strong></td><td>0 - 2</td><td>Octave range: 0 = 16', 1 = 8', 2 = 4'</td></tr>
+                        <tr><td>20</td><td>DCO</td><td>PULSE SW</td><td><strong>91</strong></td><td>0 - 1</td><td>Pulse waveform enable switch (0=Off, 1=On)</td></tr>
+                        <tr><td>21</td><td>DCO</td><td>SAW SW</td><td><strong>92</strong></td><td>0 - 1</td><td>Sawtooth waveform enable switch (0=Off, 1=On)</td></tr>
+                        <tr><td>22</td><td>DCO</td><td>SUB SW</td><td><strong>94</strong></td><td>0 - 1</td><td>Sub-oscillator enable switch (0=Off, 1=On)</td></tr>
+                        <tr><td>23</td><td>LFO</td><td>RATE</td><td><strong>80</strong></td><td>0 - 127</td><td>LFO oscillation frequency (0.1 Hz to 30 Hz)</td></tr>
+                        <tr><td>24</td><td>LFO</td><td>DELAY</td><td><strong>81</strong></td><td>0 - 127</td><td>LFO onset delay time after key press</td></tr>
+                        <tr><td>25</td><td>FX</td><td>CHORUS</td><td><strong>93</strong></td><td>0 - 3</td><td>0:Off, 1:Chorus I, 2:Chorus II, 3:Chorus I+II</td></tr>
+                        <tr><td>26</td><td>FX</td><td>TAPE TYPE</td><td><strong>83</strong></td><td>0 - 3</td><td>0:Off, 1:Warm, 2:Vintage, 3:Lo-Fi</td></tr>
+                        <tr><td>27</td><td>FX</td><td>TAPE MIX</td><td><strong>84</strong></td><td>0 - 127</td><td>Tape echo wet/dry balance</td></tr>
+                        <tr><td>28</td><td>FX</td><td>TAPE RATE</td><td><strong>85</strong></td><td>0 - 127</td><td>Tape delay repeat speed / wow frequency</td></tr>
+                        <tr><td>29</td><td>FX</td><td>TAPE CHAR</td><td><strong>86</strong></td><td>0 - 127</td><td>Tape saturation drive and tone character</td></tr>
+                        <tr><td>30</td><td>FX</td><td>REV ON</td><td><strong>20</strong></td><td>0 - 1</td><td>Shimmer reverb enable (0=Off, 1=On)</td></tr>
+                        <tr><td>31</td><td>FX</td><td>REV MIX</td><td><strong>21</strong></td><td>0 - 127</td><td>Reverb wet/dry balance</td></tr>
+                        <tr><td>32</td><td>FX</td><td>REV DECAY</td><td><strong>22</strong></td><td>0 - 127</td><td>Reverb reverberation tail time</td></tr>
+                        <tr><td>33</td><td>FX</td><td>REV SHIM</td><td><strong>23</strong></td><td>0 - 127</td><td>Pitch-shifted +1 octave shimmer intensity</td></tr>
+                        <tr><td>34</td><td>PRF</td><td>BEND DCO</td><td><strong>87</strong></td><td>0 - 127</td><td>Pitch bend wheel sensitivity to DCO</td></tr>
+                        <tr><td>35</td><td>PRF</td><td>BEND VCF</td><td><strong>88</strong></td><td>0 - 127</td><td>Pitch bend wheel sensitivity to VCF Cutoff</td></tr>
+                        <tr><td>36</td><td>ARP</td><td>ARP RATE</td><td><strong>82</strong></td><td>0 - 127</td><td>Arpeggiator clock speed</td></tr>
+                        <tr><td>37</td><td>ARP</td><td>ARP MODE</td><td><strong>89</strong></td><td>0 - 2</td><td>0 = Up, 1 = Up & Down, 2 = Down</td></tr>
+                        <tr><td>38</td><td>ARP</td><td>ARP RANGE</td><td><strong>90</strong></td><td>0 - 2</td><td>0 = 1 Octave, 1 = 2 Octaves, 2 = 3 Octaves</td></tr>
+                        <tr><td>39</td><td>PRF</td><td>ASSIGN</td><td><strong>68</strong></td><td>0 - 2</td><td>Voice Mode (0=Mono Unison, 1=Poly I, 2=Poly II)</td></tr>
+                        <tr><td>40</td><td>SEQ</td><td>TEMPO</td><td><strong>102</strong></td><td>40 - 240</td><td>Step sequencer tempo in BPM</td></tr>
+                        <tr><td>41</td><td>SEQ</td><td>DIVISION</td><td><strong>103</strong></td><td>0 - 9</td><td>Sequencer clock subdivision</td></tr>
+                        <tr><td>42</td><td>SEQ</td><td>LENGTH</td><td><strong>104</strong></td><td>1 - 128</td><td>Active sequence pattern step length</td></tr>
+                        <tr><td>43</td><td>SEQ</td><td>GATE</td><td><strong>105</strong></td><td>8 - 128</td><td>Default sequencer gate duration</td></tr>
+                        <tr><td>44</td><td>SEQ</td><td>SWING</td><td><strong>106</strong></td><td>0 - 100</td><td>Groove swing percentage (0..100%)</td></tr>
+                        <tr><td>45</td><td>SEQ</td><td>PLAY/STOP</td><td><strong>107</strong></td><td>0 - 3</td><td>0:Stop, 1:Start, 2:Continue, 3:Toggle Play</td></tr>
+                        <tr><td>46</td><td>SEQ</td><td>REC ARM</td><td><strong>108</strong></td><td>0 - 1</td><td>Arm sequencer for live recording</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="callout">
+                <strong>Additional Standard MIDI Controllers:</strong>
+                <ul>
+                    <li><code>CC 64</code>: Sustain / Damper Pedal (Hold pedal with natural voice release)</li>
+                    <li><code>CC 119</code>: System Telemetry Request (Replies with CPU0 load, buffer health, and audio ISR stats)</li>
+                    <li><code>Pitch Bend</code>: 14-bit bipolar pitch bend (&plusmn;2 semitones or configured bender depth)</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section 12: Bluetooth Guide -->
+        <section id="bluetooth-guide">
+            <h2>12. Bluetooth Low Energy (BLE) MIDI Guide</h2>
+            <p>
+                The FM-106 features standard BLE MIDI supporting wireless communication with zero dongles:
+            </p>
+
+            <h3>1. Peripheral (Device) Mode — Connecting to Mac, iOS, Windows & Android</h3>
+            <ol>
+                <li>Enter <span class="btn-badge amber">GLO</span> &rarr; <strong>BLUETOOTH</strong> and ensure <code>ROLE</code> is set to <code>DEVICE</code>.</li>
+                <li>Turn <code>BLUETOOTH</code> to <code>ON</code>. The top header displays <code>BT</code>.</li>
+                <li>On macOS: Open <strong>Audio MIDI Setup</strong> &rarr; <strong>MIDI Studio</strong> &rarr; Double click the <strong>Bluetooth</strong> icon.</li>
+                <li>On iOS: Use any BLE MIDI utility (e.g. GarageBand, AUM, or Bluetooth MIDI Connect).</li>
+                <li>Select <strong>FM-106</strong> and click <strong>Connect</strong>. The on-screen indicator switches to bright cyan.</li>
+            </ol>
+
+            <h3>2. Host Mode — Connecting Wireless MIDI Keyboards Directly</h3>
+            <ol>
+                <li>In <span class="btn-badge amber">GLO</span> &rarr; <strong>BLUETOOTH</strong>, change <code>ROLE</code> to <code>HOST</code>.</li>
+                <li>Select <code>[OCT+] SCAN DEVICES</code> to open the live BLE MIDI Scanner.</li>
+                <li>Place your Bluetooth MIDI controller (e.g., Korg microKEY Air, CME Xkey Air) into pairing mode.</li>
+                <li>The scanner displays discovered devices with signal strength (dBm).</li>
+                <li>Highlight your keyboard and press <span class="btn-badge">SELECT</span> &rarr; <strong>CONNECT NOW</strong>.</li>
+                <li>Enable <code>AUTO CONNECT: ON (#1)</code> to have the FM-106 automatically reconnect whenever powered on!</li>
+            </ol>
+        </section>
+
+        <!-- Section 13: USB Audio & Librarian -->
+        <section id="usb-audio-midi">
+            <h2>13. USB Audio, MIDI & Web Librarian</h2>
+            
+            <h3>Class-Compliant USB Audio (UAC)</h3>
+            <p>
+                The FM-106 streams pristine 16-bit 44.1 kHz stereo digital audio directly over its USB-C connection without requiring drivers. Connect to:
+            </p>
+            <ul>
+                <li><strong>macOS & Windows DAWs:</strong> Select <strong>FM-106</strong> as an input audio device in Ableton Live, Logic Pro, Reaper, FL Studio, or Pro Tools. Record the synth in bit-perfect digital fidelity with zero analog noise or ground hum!</li>
+                <li><strong>iOS & Android:</strong> Connect via USB-C to record directly into camera apps or mobile DAWs.</li>
+            </ul>
+
+            <h3>Interactive Web Librarian & SysEx Support</h3>
+            <p>
+                FM-106 includes a standalone visual Web MIDI patch librarian (<a href="Librarian.html" style="color:var(--juno-cyan); font-weight:700;">Librarian.html</a>). Connect your FM-106 over USB, open <code>Librarian.html</code> in Chrome or Edge, and:
+            </p>
+            <ul>
+                <li>Inspect and tweak any Juno-106 patch with live Roland sliders.</li>
+                <li>Import standard Roland Juno-106 SysEx (<code>.syx</code>), Jarvik7 (<code>.106</code>), Web JSON, vintage Roland Juno-106 Tape Cassette audio dumps (<code>.wav</code>), and <code>.pjunoxl</code> preset files.</li>
+                <li>Load curated soundsets into User Banks, including <em>Future Classic (LFO Store)</em> (tape-decoded) and <em>Lixor</em>.</li>
+                <li>Burn and sync custom user banks directly to hardware SPI flash memory.</li>
+            </ul>
+        </section>
+
+        <!-- Section 14: Troubleshooting & FAQ -->
+        <section id="troubleshooting">
+            <h2>14. Troubleshooting & FAQ</h2>
+
+            <h3>Q: My notes stop abruptly and don't decay when I release the keys.</h3>
+            <p>
+                <strong>A:</strong> Check your <strong>VCA Mode</strong> on <strong>PAGE 8 (FX)</strong>. Ensure <code>VCA</code> is set to <code>ENV</code> (Envelope mode). If set to <code>GATE</code>, the envelope release curve is bypassed in favor of raw organ-style gating.
+            </p>
+
+            <h3>Q: How do I recover or update the firmware if the device doesn't boot?</h3>
+            <p>
+                <strong>A:</strong> The FM-1 hardware features a hardware bootloader rescue mode:
+            </p>
+            <ol>
+                <li>Power off the FM-1.</li>
+                <li>Hold down <span class="btn-badge">OCT -</span> while powering on.</li>
+                <li>The screen displays the hardware recovery updater. Connect via USB and run <code>python3 tools/fm1_install.py build/fm106.fwsc</code>.</li>
+            </ol>
+
+            <h3>Q: Why is there no sound coming from the 3.5mm headphone jack?</h3>
+            <p>
+                <strong>A:</strong> Check the <strong>MASTER</strong> analog volume potentiometer on the top-right corner of the panel. Ensure <code>LEVEL</code> on the <strong>FX</strong> page is turned up, and verify that <code>LOCAL</code> is set to <code>ON</code> in the MIDI Setup menu.
+            </p>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div>FM-106 Synthesizer Firmware &bull; Roland Juno-106 Emulation &bull; GNU General Public License v3.0</div>
+            <div>Designed for M-VAVE FM-1 &bull; 2026</div>
+        </footer>
+
+    </main>
+
+    <script>
+        function filterCCTable() {
+            var input = document.getElementById("ccSearch");
+            var filter = input.value.toUpperCase();
+            var table = document.getElementById("ccTable");
+            var tr = table.getElementsByTagName("tr");
+
+            for (var i = 1; i < tr.length; i++) {
+                var text = tr[i].textContent || tr[i].innerText;
+                if (text.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    </script>
 </body>
 </html>
+

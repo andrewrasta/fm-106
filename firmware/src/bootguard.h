@@ -35,3 +35,4 @@ static int bootguard_manual(uint32_t buttons)
     return (buttons & FM1_OCT_BOTH) == 1u << FM1_BTN_OCT_DOWN;     /* physical OCT- alone; both keep calibration */
 }
 #endif
+

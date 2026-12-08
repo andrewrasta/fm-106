@@ -37,3 +37,4 @@ if [ "${1:-}" = "smk37" ] || [ "${1:-}" = "fm1" ]; then
 fi
 export BOARD="${BOARD:-fm1}"     # read by tools/build.py (--board overrides it)
 exec "$PY" tools/build.py "$@"
+
